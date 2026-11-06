@@ -147,7 +147,7 @@ export const projects: Project[] = [
       es: "SEPRINORT LTDA · Cúcuta",
       en: "SEPRINORT LTDA · Cúcuta",
     },
-    link: "https://seprinort.com/",
+    link: "https://landing.seprinort.com/",
   },
   /*
    * Boda y XV fueron dos encargos distintos, pero son el mismo motor: enlace
