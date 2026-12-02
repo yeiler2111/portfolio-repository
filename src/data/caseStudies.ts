@@ -110,7 +110,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: "public-sector",
-    client: "Minsalud · ICFES (vía M&T)",
+    client: "Minsalud · ICFES (M&T)",
     tag: { es: "Sector público · Salud", en: "Public sector · Health" },
     title: {
       es: "Capacidad instalada en salud a escala nacional",

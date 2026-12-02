@@ -166,7 +166,7 @@
         rel="noopener noreferrer"
         class="btn-primary btn-lg w-full mt-auto"
       >
-        {{ t(ui.projects.view) }}
+        {{ t(status === "store" ? ui.projects.viewStore : ui.projects.view) }}
         <ArrowUpRight :size="18" />
       </a>
     </div>

@@ -244,7 +244,7 @@ const onDragEnd = () => {
  */
 .stage {
   @apply relative mx-auto w-full outline-none;
-  height: 660px;
+  height: 730px;
   perspective: 1700px;
   perspective-origin: 50% 45%;
   transform-style: preserve-3d;
@@ -390,7 +390,7 @@ const onDragEnd = () => {
 /* --- Tablet: misma idea, con menos profundidad --- */
 @media (min-width: 640px) and (max-width: 1024px) {
   .stage {
-    height: 660px;
+    height: 730px;
     perspective: 1400px;
   }
   .slot {

@@ -59,8 +59,8 @@ export const projects: Project[] = [
       en: "Own product · Santa Marta",
     },
      note: {
-      es: "Repositorio privado. Escríbeme si quieres conocer más detalles del proyecto.",
-      en: "Private repository. Get in touch if you would like to know more about it.",
+      es: "Repositorio privado. Escríbeme para ver más detalles.",
+      en: "Private repository. Get in touch for more details.",
     },
   },
   {
@@ -70,8 +70,8 @@ export const projects: Project[] = [
       en: "Ecoplayas — Waste monitoring on tourist beaches",
     },
     description: {
-      es: "Aplicación móvil para el monitoreo de residuos sólidos en playas turísticas siguiendo la metodología científica ICAPTU. El equipo de campo recorre la playa dividida en cuadrículas y registra cada muestreo con conteo por tipo de residuo, fotografías y geolocalización del punto. Está diseñada offline-first porque en la playa no hay señal: todo se captura sobre una base SQLite local y se sincroniza contra el servidor cuando vuelve la conexión. Con esos datos calcula los índices PRS y CAR, asigna un grado y un nivel de riesgo a cada tramo, y genera alertas priorizadas que el administrador revisa ordenadas por urgencia para decidir dónde intervenir primero. El motor de índices está escrito en TypeScript puro, sin dependencias de la interfaz, para poder recalcularlo también en la ingesta del servidor y no confiar en lo que envía el cliente. Cubierto por 264 pruebas automatizadas entre la app y la API.",
-      en: "Mobile app for monitoring solid waste on tourist beaches, following the ICAPTU scientific methodology. Field teams walk the beach split into grid cells and record each sample with counts by waste type, photographs and the geolocation of the point. It is offline-first by design because there is no signal on the beach: everything is captured into a local SQLite database and synced to the server once connectivity returns. From that data it computes the PRS and CAR indices, assigns a grade and risk level to each stretch, and raises prioritised alerts that the administrator reviews sorted by urgency to decide where to act first. The index engine is written in plain TypeScript, free of UI dependencies, so it can also recompute on server ingestion instead of trusting what the client sends. Covered by 264 automated tests across app and API.",
+      es: "Aplicación móvil para el monitoreo de residuos sólidos en playas turísticas siguiendo la metodología científica ICAPTU. El equipo de campo recorre la playa y registra cada muestreo con conteo por tipo de residuo, fotografías y geolocalización del punto. Está diseñada offline-first porque en la playa no hay señal: todo se captura sobre una base SQLite local y se sincroniza contra el servidor cuando vuelve la conexión. Con esos datos calcula los índices PRS y CAR, asigna un grado y un nivel de riesgo a cada tramo, y genera alertas priorizadas que el administrador revisa ordenadas por urgencia para decidir dónde intervenir primero. El motor de índices está escrito en TypeScript puro, sin dependencias de la interfaz, para poder recalcularlo también en la ingesta del servidor y no confiar en lo que envía el cliente. Cubierto por 264 pruebas automatizadas entre la app y la API.",
+      en: "Mobile app for monitoring solid waste on tourist beaches, following the ICAPTU scientific methodology. Field teams walk the beach and record each sample with counts by waste type, photographs and the geolocation of the point. It is offline-first by design because there is no signal on the beach: everything is captured into a local SQLite database and synced to the server once connectivity returns. From that data it computes the PRS and CAR indices, assigns a grade and risk level to each stretch, and raises prioritised alerts that the administrator reviews sorted by urgency to decide where to act first. The index engine is written in plain TypeScript, free of UI dependencies, so it can also recompute on server ingestion instead of trusting what the client sends. Covered by 264 automated tests across app and API.",
     },
     // Resumen, bandeja de muestreos y mapa, compuestos en una sola imagen apaisada.
     images: ["/img/3d/ecoplayas-cover.webp", "/img/icar-rsa/app-monitoreo.webp"],
@@ -87,11 +87,13 @@ export const projects: Project[] = [
     ],
     highlights: {
       es: [
+        "Publicada en Google Play",
         "Offline-first: SQLite local y sincronización diferida",
         "264 pruebas automatizadas entre la app y la API",
         "Índices PRS y CAR recalculados en el servidor",
       ],
       en: [
+        "Published on Google Play",
         "Offline-first: local SQLite with deferred sync",
         "264 automated tests across the app and the API",
         "PRS and CAR indices recomputed server-side",
@@ -99,12 +101,12 @@ export const projects: Project[] = [
     },
     status: "store",
     context: {
-      es: "Metodología ICAPTU · repositorio privado",
-      en: "ICAPTU methodology · private repository",
+      es: "Metodología científica ICAPTU",
+      en: "ICAPTU scientific methodology",
     },
      note: {
-      es: "Repositorio privado. Escríbeme si quieres conocer más detalles del proyecto.",
-      en: "Private repository. Get in touch if you would like to know more about it.",
+      es: "Repositorio privado. Escríbeme para ver más detalles.",
+      en: "Private repository. Get in touch for more details.",
     },
     link: "https://play.google.com/store/apps/details?id=co.edu.usergioarboleda.gisisco.icarrsa",
   },

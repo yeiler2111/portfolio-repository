@@ -9,8 +9,8 @@ export const ui = {
   hero: {
     greeting: { es: "Hola, soy", en: "Hi, I'm" },
     available: {
-      es: "Abierto a nuevas oportunidades",
-      en: "Open to new opportunities",
+      es: "Actualmente en Alegra",
+      en: "Currently at Alegra",
     },
     contact: { es: "Contáctame", en: "Get in touch" },
     downloadCV: { es: "Descargar CV", en: "Download CV" },
@@ -110,6 +110,7 @@ export const ui = {
       en: "A product in production, work in progress and personal projects where I explore new technologies.",
     },
     view: { es: "Ver proyecto", en: "View project" },
+    viewStore: { es: "Ver en Google Play", en: "View on Google Play" },
     readMore: { es: "Leer más", en: "Read more" },
     readLess: { es: "Leer menos", en: "Read less" },
     /*
@@ -118,7 +119,7 @@ export const ui = {
      * personal. Cada rango dice ahora algo distinto y verificable.
      */
     status: {
-      revenue: { es: "En renta · facturando", en: "Rented · earning" },
+      revenue: { es: "Producto en uso real", en: "Product in real use" },
       production: { es: "En producción", en: "In production" },
       client: { es: "Cliente real", en: "Real client" },
       store: { es: "En Google Play", en: "On Google Play" },

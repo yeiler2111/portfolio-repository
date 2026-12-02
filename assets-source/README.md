@@ -28,8 +28,11 @@ magick assets-source/img/imagen_mia.webp -resize 480x public/img/imagen_mia_480.
 magick assets-source/img/imagen_mia.webp -resize 768x public/img/imagen_mia_768.webp
 ```
 
-`public/og-image.jpg` (1200×630) también se genera a partir de
-`public/img/imagen_mia_768.webp`.
+## Imagen para compartir
+
+`public/og-image.jpg` (1200×630) sale de `og/og.html`: se captura con Edge o Chrome
+headless (`--headless --window-size=1200,630 --screenshot=og.png`) y se guarda como
+JPG con calidad 88.
 
 ## Capturas de proyecto
 
