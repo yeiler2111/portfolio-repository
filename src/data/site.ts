@@ -22,7 +22,7 @@ export const SITE_URL = "https://portfolio-yeiler.netlify.app";
 
 /** Identidad / hero */
 export const profile = {
-  name: "Yeiler Simons",
+  name: "Yeiler Simón",
   /**
    * En español "Ingeniero de Sistemas" es el título profesional literal. En
    * inglés "Systems Engineer" significa infraestructura/SRE fuera de Colombia,
@@ -41,7 +41,7 @@ export const profile = {
   available: true,
   image: {
     src: "/img/imagen_mia_240.webp",
-    alt: "Retrato de Yeiler Simons",
+    alt: "Retrato de Yeiler Simón",
     sources: [
       { srcset: "/img/imagen_mia_768.webp", media: "(min-width: 1024px)", type: "image/webp" },
       { srcset: "/img/imagen_mia_480.webp", media: "(min-width: 641px)", type: "image/webp" },
@@ -92,17 +92,17 @@ export const resumes = [
       es: "Formato simple, optimizado para filtros automáticos",
       en: "Simple format, optimized for automated filters",
     },
-    href: "/documents/HvAts.pdf",
-    filename: "Yeiler-Simons-CV-ATS.pdf",
+    href: { es: "/documents/HvAts.pdf", en: "/documents/HvAts-en.pdf" },
+    filename: { es: "Yeiler-Simon-CV-ATS.pdf", en: "Yeiler-Simon-Resume-ATS.pdf" },
   },
   {
-    label: "CV · Harvard",
+    label: "CV · Visual",
     description: {
       es: "Formato visual, ideal para leer directamente",
       en: "Visual format, ideal for reading directly",
     },
-    href: "/documents/hvHarvard.pdf",
-    filename: "Yeiler-Simons-CV-Visual.pdf",
+    href: { es: "/documents/hvHarvard.pdf", en: "/documents/hvVisual-en.pdf" },
+    filename: { es: "Yeiler-Simon-CV-Visual.pdf", en: "Yeiler-Simon-Resume-Visual.pdf" },
   },
 ];
 

@@ -57,10 +57,10 @@
             -->
             <transition name="fade-down">
               <ul v-if="cvMenuOpen" class="cv-dropdown">
-                <li v-for="cv in resumes" :key="cv.href">
+                <li v-for="cv in resumes" :key="cv.label">
                 <a
-                  :href="cv.href"
-                  :download="cv.filename"
+                  :href="t(cv.href)"
+                  :download="t(cv.filename)"
                   class="cv-item"
                   @click="cvMenuOpen = false"
                 >
@@ -258,6 +258,8 @@ onBeforeUnmount(() => document.removeEventListener("click", handleClickOutside))
          text-gray-900 dark:text-white;
 }
 .hero-role {
+  /* text-gradient recorta el fondo a la caja: sin este aire se corta la "g". */
+  padding-bottom: 0.15em;
   @apply text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight;
 }
 

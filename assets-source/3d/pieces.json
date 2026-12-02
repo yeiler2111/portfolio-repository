@@ -1,0 +1,27 @@
+[
+  {
+    "id": "hero-stack",
+    "faces": 200000,
+    "prompt": "sleek modern tech device made of three floating square layers joined by slim metal pillars, glossy display on top, circuit board in the middle, server base, cobalt blue accents"
+  },
+  {
+    "id": "case-alegra",
+    "faces": 200000,
+    "prompt": "modern modular cube of interlocking precision blocks, one block sliding out, cobalt blue anodized aluminium"
+  },
+  {
+    "id": "case-telemedicine",
+    "faces": 200000,
+    "prompt": "modern medical telehealth device with screen and camera, white ceramic and cobalt blue metal"
+  },
+  {
+    "id": "case-public-sector",
+    "faces": 200000,
+    "prompt": "modern miniature hospital building merged with a data server, white and cobalt blue"
+  },
+  {
+    "id": "project-tocata",
+    "faces": 200000,
+    "prompt": "modern studio microphone mounted on a compact DJ controller, black metal, indigo accents"
+  }
+]

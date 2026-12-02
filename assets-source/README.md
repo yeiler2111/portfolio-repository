@@ -100,7 +100,7 @@ Los dos PDFs de `public/documents/` **se generan**, no se editan a mano:
 | Fuente | Genera |
 |---|---|
 | `cv/cv_data.py` | contenido (experiencia, habilidades, educación, contacto) |
-| `cv/build_cv.py` | `public/documents/HvAts.pdf` y `public/documents/hvHarvard.pdf` |
+| `cv/build_cv.py` | `HvAts.pdf`, `hvHarvard.pdf` (visual), `HvAts-en.pdf` y `hvVisual-en.pdf` |
 
 Antes no había fuente: los PDFs estaban sueltos y no se podían actualizar sin
 rehacerlos desde cero en Word o en un generador online. Por eso se quedaron sin
@@ -202,3 +202,23 @@ python assets-source/favicon/gen_favicon.py public
 
 `icon-maskable-512.png` es aparte a propósito: va a sangre y con la marca al 80 %
 para sobrevivir al recorte circular que Android aplica a los iconos `maskable`.
+
+## Piezas 3D (`3d/`)
+
+Texto → concepto (SDXL) → malla densa con textura PBR (Hunyuan3D-2.1) → render de
+estudio a 2400 px con fondo transparente (Blender Cycles). Las piezas se definen en
+`3d/pieces.json`.
+
+```powershell
+.\assets-source\3d\launch.ps1 -Piece hero-stack   # una pieza; sin -Piece, todas
+.\assets-source\3d\fetch.ps1                      # progreso, o descarga si terminó
+.\assets-source\3d\fetch.ps1 -Stop                # termina la GPU y limpia
+```
+
+**Cuesta dinero**: GPU spot con tope de 2 USD/h y apagado automático a los 120 min
+(unos 4 USD como máximo, más el disco). Usa el perfil AWS `dead-zombi`. `launch.ps1`
+abre SSH solo a la IP actual en un grupo de seguridad temporal, que `-Stop` borra.
+
+**Licencia**: la de Hunyuan3D-2.1 prohíbe mostrar sus resultados en la Unión Europea,
+Reino Unido y Corea del Sur (secciones 1.l y 5.c). Este sitio es público en todo el
+mundo, así que no se publica ninguna pieza de Hunyuan sin resolver eso antes.

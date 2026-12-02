@@ -8,9 +8,12 @@ defineProps<{ isDarkMode?: boolean }>();
 
 <template>
   <span class="logo">
-    <span class="logo-mark" aria-hidden="true">
-      <span class="logo-mark-text">YS</span>
-    </span>
+    <!-- Cubo cuyas aristas forman una Y. Misma geometría que public/favicon.svg. -->
+    <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <path class="fill-primary-400" d="M32 3 54.5 16 32 29 9.5 16Z" />
+      <path class="fill-primary-500" d="M6.5 21 29 34V60L6.5 47Z" />
+      <path class="fill-secondary-600" d="M57.5 21 35 34V60L57.5 47Z" />
+    </svg>
     <span class="logo-text">
       <span class="logo-name">{{ profile.name }}</span>
       <span class="logo-role">{{ t(profile.role) }}</span>
@@ -24,16 +27,7 @@ defineProps<{ isDarkMode?: boolean }>();
 }
 
 .logo-mark {
-  @apply relative grid place-items-center shrink-0 w-9 h-9 rounded-xl
-         bg-gradient-to-br from-primary-500 to-secondary-500
-         shadow-md shadow-primary-500/30;
-}
-.logo-mark::after {
-  content: "";
-  @apply absolute inset-0 rounded-xl ring-1 ring-inset ring-white/25;
-}
-.logo-mark-text {
-  @apply text-sm font-extrabold tracking-tight text-white;
+  @apply shrink-0 w-9 h-9;
 }
 
 .logo-text {
