@@ -22,7 +22,7 @@ export const SITE_URL = "https://portfolio-yeiler.netlify.app";
 
 /** Identidad / hero */
 export const profile = {
-  name: "Yeiler Simón",
+  name: "Yeiler Simon",
   /**
    * En español "Ingeniero de Sistemas" es el título profesional literal. En
    * inglés "Systems Engineer" significa infraestructura/SRE fuera de Colombia,
@@ -42,7 +42,7 @@ export const profile = {
   image: {
     src: "/img/imagen_mia_768.webp",
     srcset: "/img/imagen_mia_480.webp 480w, /img/imagen_mia_768.webp 768w",
-    alt: { es: "Retrato de Yeiler Simón", en: "Portrait of Yeiler Simón" },
+    alt: { es: "Retrato de Yeiler Simon", en: "Portrait of Yeiler Simon" },
   },
 };
 

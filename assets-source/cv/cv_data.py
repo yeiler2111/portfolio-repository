@@ -18,7 +18,7 @@ ofrecer disponibilidad para trabajo por encargo.
 PORTFOLIO_URL = "https://portfolio-yeiler.netlify.app/"
 PORTFOLIO_TXT = "portfolio-yeiler.netlify.app"
 
-NAME = "YEILER ANDRÉS SIMÓN ROMERO"
+NAME = "YEILER ANDRÉS SIMON ROMERO"
 ROLE = "FULL STACK DEVELOPER"
 SUBROLE = "Ingeniero de Sistemas"
 

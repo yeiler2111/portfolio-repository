@@ -69,6 +69,8 @@ def materials():
     glow("g_teal", "2dd4bf", 5)
     glow("g_white", "e6f0ff", 1.6)
     glow("g_pink", "e879f9", 3)
+    glow("g_request", "ff6a00", 1.5)
+    glow("g_response", "00d060", 1.3)
 
     # Arena con grano fino.
     nt = M["sand"].node_tree
@@ -267,8 +269,12 @@ def hero():
     for j in range(9):
         box((0.22, 0.02, 0.34), (-1.45 + j * 0.34, -1.675, t + 0.14), "rubber" if j % 3 else "g_blue", r=0.01, parent=p)
 
+    # Nube posada sobre los servidores: dice qué es esta capa sin leer la etiqueta.
+    for x, y, rr in ((-1.36, -1.35, 0.25), (-0.98, -1.2, 0.43), (-0.5, -1.22, 0.36), (-0.14, -1.35, 0.23), (-0.82, -1.45, 0.29), (-0.46, -1.46, 0.27)):
+        ball(rr, (x, y, 0.98 + rr), "white")
+
     # API y datos: placa con procesador, pistas, memoria y bases de datos.
-    p, t = slab(1.95, "blue", light="g_cyan")
+    p, t = slab(2.4, "blue", light="g_cyan")
     board = p
     box((3.9, 3.9, 0.05), (0, 0, t), "navy", r=0.01, corner=0.36, parent=p)
     z = t + 0.05
@@ -306,7 +312,7 @@ def hero():
         box(rnd.choice([(0.1, 0.05, 0.04), (0.05, 0.1, 0.04), (0.14, 0.09, 0.06)]), (x, y, z), rnd.choice(["steel", "rubber", "gold"]), r=0.006, parent=p)
 
     # Interfaz: vidrio esmerilado con una aplicación en relieve.
-    p = empty((0, 0, 4.15))
+    p = empty((0, 0, 4.6))
     top = p
     box((4.4, 4.4, 0.2), (0, 0, 0), "glass", r=0.05, corner=0.5, parent=p)
     z = 0.26
@@ -326,8 +332,9 @@ def hero():
     for x, y in chart[1::2]:
         ball(0.075, (x, y, z + 0.27), "g_cyan", p)
     box((1.15, 1.25, 0.1), (-0.15, -0.95, z + 0.06), "sky", r=0.03, corner=0.13, parent=p)
+    bars = []
     for i, hh in enumerate((0.22, 0.42, 0.32, 0.6)):
-        box((0.16, 0.16, hh), (-0.52 + i * 0.25, -0.95, z + 0.16), ("blue", "indigo", "blue", "g_cyan")[i], r=0.03, parent=p)
+        bars.append(box((0.16, 0.16, hh), (-0.52 + i * 0.25, -0.95, z + 0.16), ("blue", "indigo", "blue", "g_cyan")[i], r=0.03, parent=p))
     box((1.15, 0.72, 0.1), (1.15, -0.68, z + 0.06), "white", r=0.03, corner=0.12, parent=p)
     cyl(0.17, 0.05, (0.82, -0.68, z + 0.16), "blue", parent=p)
     for i in range(3):
@@ -336,21 +343,93 @@ def hero():
     box((0.55, 0.07, 0.02), (1.15, -1.37, z + 0.2), "g_white", r=0.006, parent=p)
 
     # Pilares y haces de datos: unen las tres capas.
-    for x in (-1.84, 1.84):
-        for y in (-1.84, 1.84):
-            cyl(0.045, 4.0, (x, y, 0.25), "steel", r=0.01, seg=24)
-    for x, y in ((0.4, 0.4), (0, 0), (-0.4, -0.4), (0.4, -0.4), (-0.4, 0.4)):
-        cyl(0.014, 1.75, (x, y, 2.55), "g_cyan", r=0.002, seg=12)
+    posts = [cyl(0.045, 4.45, (x, y, 0.25), "steel", r=0.01, seg=24) for x in (-1.84, 1.84) for y in (-1.84, 1.84)]
+    beams = [cyl(0.014, 1.75, (x, y, 3.0), "g_cyan", r=0.002, seg=12)
+             for x, y in ((0.4, 0.4), (0, 0), (-0.4, -0.4), (0.4, -0.4), (-0.4, 0.4))]
 
-    def breathe(t):
-        board.location.z = 1.95 - 0.06 * (1 - cos(2 * pi * t))
-        top.location.z = 4.15 + 0.1 * sin(4 * pi * t)
-    ANIM.append(breathe)
+    def stack(t):
+        """La pila se comprime para caber en el cubo y vuelve a abrirse."""
+        c = squeeze(t)
+        board.location.z = 2.4 - 0.65 * c
+        top.location.z = 4.6 - 1.17 * c
+        for o in posts:
+            o.scale.z = 1 - 0.27 * c
+        for o in beams:
+            o.scale.z = 1 - 0.6 * c
+        for i, o in enumerate(bars):  # los datos llegan con la respuesta
+            o.scale.z = 1 - 0.75 * (ease(t, 0.08, 0.12) - ease(t, 0.89 + i * 0.015, 0.94 + i * 0.015))
+    ANIM.append(stack)
+
     # Paquetes de datos: suben por los pilares, de la nube a la interfaz.
     for i, (x, y) in enumerate(((1.84, 1.84), (-1.84, 1.84), (-1.84, -1.84), (1.84, -1.84))):
         for j in range(3):
-            b = ball(0.095, (x, y, 0.4), "g_cyan")
-            ANIM.append(lambda t, b=b, o=(i / 4 + j) / 3: setattr(b.location, "z", 0.4 + 3.7 * ((2 * t + o) % 1)))
+            b = ball(0.085, (x, y, 0.4), "g_cyan")
+            ANIM.append(lambda t, b=b, o=(i / 4 + j) / 3: setattr(
+                b.location, "z", 0.4 + (4.1 - 1.2 * squeeze(t)) * ((2 * t + o) % 1)))
+
+    cube_shell()
+    request()
+
+
+def squeeze(t):
+    return ease(t, 0.02, 0.08) - ease(t, 0.34, 0.42)
+
+
+def cube_shell(n=9, side=4.4, half=2.42, z0=-0.12):
+    """El cubo del logo: caras de baldosas que se arman y se deshacen en ola."""
+    step = side / n
+    mid = z0 + half
+    faces = (((0, 0, 1), "sky"), ((0, -1, 0), "blue"), ((1, 0, 0), "indigo"), ((0, 1, 0), "blue"), ((-1, 0, 0), "indigo"))
+    for normal, skin in faces:
+        nv = Vector(normal)
+        for i in range(n):
+            for j in range(n):
+                a, b = (i - (n - 1) / 2) * step, (j - (n - 1) / 2) * step
+                d = step - 0.018
+                if normal[2]:
+                    home, size = Vector((a, b, mid + half)), (d, d, 0.1)
+                    wave = 0.35 * (i + (n - 1 - j)) / (2 * n - 2)
+                else:
+                    home = nv * half + Vector((a * abs(nv.y), a * abs(nv.x), mid + b))
+                    size = (d, 0.1, d) if nv.y else (0.1, d, d)
+                    wave = 0.3 + 0.7 * ((n - 1 - j) + 0.35 * abs(a / step)) / ((n - 1) * 1.175)
+                o = box(size, home, skin, r=0.022)
+                offset = Vector((0, 0, size[2] / 2))
+                axis = 0 if nv.y or nv.z else 1
+
+                def tile(t, o=o, home=home - offset, offset=offset, nv=nv, w=wave, axis=axis):
+                    k = ease(t, 0.07 + 0.07 * w, 0.11 + 0.07 * w) - ease(t, 0.24 + 0.09 * w, 0.29 + 0.09 * w)
+                    f = max(k, 0.001)
+                    o.scale = (f, f, f)
+                    o.location = home + nv * 0.35 * (1 - k) + offset * (1 - f)
+                    o.rotation_euler[axis] = 1.6 * (1 - k)
+                ANIM.append(tile)
+
+
+def request():
+    """Una petición baja de la interfaz a la nube y la respuesta vuelve con los datos."""
+    route = [  # (t, punto); las etiquetas de la web se encienden con estos mismos tiempos
+        (0.44, (1.15, -1.37, 5.3)), (0.47, (1.15, -1.37, 5.45)), (0.51, (0.4, -0.4, 5.4)), (0.56, (0.4, -0.4, 3.2)),
+        (0.60, (0.75, 0.0, 3.2)), (0.64, (1.3, 0.75, 3.2)), (0.68, (1.3, 1.25, 3.75)), (0.72, (0.1, -0.9, 3.35)),
+        (0.75, (-0.7, -2.0, 3.3)), (0.78, (-0.7, -2.1, 1.5)), (0.83, (-0.7, -2.0, 1.5)), (0.90, (-0.7, -2.0, 5.2)),
+        (0.94, (-0.15, -0.95, 5.8)),
+    ]
+
+    def at(t):
+        for (t0, p0), (t1, p1) in zip(route, route[1:]):
+            if t <= t1:
+                return Vector(p0).lerp(Vector(p1), ease(t, t0, t1))
+        return Vector(route[-1][1])
+
+    for skin, start, stop in (("g_request", 0.44, 0.82), ("g_response", 0.82, 0.94)):
+        for i in range(12):
+            b = ball(0.17 * (1 - i / 13), route[0][1], skin)
+
+            def fly(t, b=b, lag=i * 0.0035, start=start, stop=stop):
+                u = t - lag
+                f = max(ease(u, start, start + 0.015) - ease(u, stop, stop + 0.015), 0.001)
+                b.location, b.scale = at(u), (f, f, f)
+            ANIM.append(fly)
 
 
 def alegra():
@@ -578,15 +657,77 @@ def ecoplayas():
     ANIM.append(lambda t: setattr(ph.location, "z", 0.28 - 0.1 * cos(4 * pi * t)))
 
 
+def portrait(nx=96, ny=118):
+    """Muro de piezas cuya altura y color salen de la foto."""
+    import numpy as np
+    img = bpy.data.images.load(str(IMG / "portrait.webp"))
+    img.colorspace_settings.name = "Non-Color"
+    iw, ih = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(ih, iw, 4)[..., 0]
+    # Encuadre de cara y hombros, en fracciones de la foto.
+    x0, x1 = int(0.17 * iw), int(0.93 * iw)
+    y1 = int(0.97 * ih)
+    y0 = int(y1 - (x1 - x0) * ny / nx)
+    crop = px[y0:y1, x0:x1]
+    h, w = crop.shape
+    lum = np.array([[crop[j * h // ny:(j + 1) * h // ny, i * w // nx:(i + 1) * w // nx].mean() for i in range(nx)] for j in range(ny)])
+    lum = np.clip((lum - 0.03) / 0.72, 0, 1)
+    stops = np.array([rgb(c)[:3] for c in ("050b22", "12308f", "2563eb", "7db4ff", "ffffff")])
+    s = 4.6 / nx
+    verts, faces, cols = [], [], []
+    base = np.array([(-1, -1), (1, -1), (1, 1), (-1, 1)]) * s * 0.46
+    for j in range(ny):
+        for i in range(nx):
+            cx, cz, k = (i - nx / 2 + 0.5) * s, (j + 0.5) * s, len(verts)
+            for q in (1, 1, 0.82):
+                verts += [(cx + a * q, 0, cz + b * q) for a, b in base]
+            for a in (0, 4):
+                faces += [(k + a + e, k + a + (e + 1) % 4, k + a + 4 + (e + 1) % 4, k + a + 4 + e) for e in range(4)]
+            faces.append((k + 8, k + 9, k + 10, k + 11))
+            u = lum[j, i] * 4
+            n0 = min(int(u), 3)
+            cols += [(*(stops[n0] * (1 - u + n0) + stops[n0 + 1] * (u - n0)), 1)] * 12
+    me = bpy.data.meshes.new("pins")
+    me.from_pydata(verts, [], faces)
+    ca = me.color_attributes.new("c", "FLOAT_COLOR", "POINT")
+    ca.data.foreach_set("color", np.array(cols, dtype=np.float32).ravel())
+    mat("pins", "ffffff", Roughness=0.3, Coat_Weight=0.5)
+    nt = M["pins"].node_tree
+    vc = nt.nodes.new("ShaderNodeVertexColor")
+    vc.layer_name = "c"
+    nt.links.new(vc.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
+    add(me, "pins")
+    me.polygons.foreach_set("use_smooth", [False] * len(me.polygons))
+    co = np.array(verts, dtype=np.float32).reshape(-1, 12, 3)
+    ii, jj = np.meshgrid(np.arange(nx), np.arange(ny))
+    dist = np.hypot(ii / nx - 0.45, (jj / ny - 0.62) * 1.2)
+
+    def wave(t):
+        ring = np.exp(-((dist - (1.5 * t - 0.2)) / 0.12) ** 2)
+        hh = (0.15 + 0.42 * lum + 0.16 * ring).ravel()
+        c = co.copy()
+        c[:, 4:8, 1] = -(hh - 0.012)[:, None]
+        c[:, 8:, 1] = -hh[:, None]
+        me.vertices.foreach_set("co", c.ravel())
+        me.update()
+    ANIM.append(wave)
+    box((4.9, 0.3, ny * s + 0.3), (0, 0.15, -0.15), "dark", r=0.06)
+
+
 PIECES = {
     "hero": hero, "alegra": alegra, "tocata": tocata,
     "global-ehealth": ehealth, "public-sector": public_sector, "ecoplayas": ecoplayas,
+    "portrait": portrait,
 }
 # Dirección de cámara: las piezas con pantalla se miran más de frente.
-VIEW = {"hero": (1, -1.12, 0.92), "tocata": (0.24, -1, 0.5), "global-ehealth": (0.2, -1, 0.42), "ecoplayas": (0.62, -1, 0.62)}
+VIEW = {"hero": (1, -1.12, 0.92), "tocata": (0.24, -1, 0.5), "global-ehealth": (0.2, -1, 0.42), "ecoplayas": (0.62, -1, 0.62), "portrait": (0.12, -1, 0.08)}
 
 # Giro: vuelta completa, o vaivén en grados si la pieza tiene una pantalla que debe verse.
-SWING = {"tocata": 24, "global-ehealth": 30, "ecoplayas": 28}
+SWING = {"tocata": 24, "global-ehealth": 30, "ecoplayas": 28, "portrait": 22}
+
+
+# Giro a medida: el hero muestra el logo de frente y da la vuelta con la petición.
+TURN = {"hero": lambda t: -2 * pi * ease(t, 0.36, 1)}
 
 
 # --- estudio ------------------------------------------------------------------
@@ -638,7 +779,10 @@ def render(name, out, size, samples, frames):
         for f in ANIM:
             f(t)
         swing = SWING.get(name)
-        root.rotation_euler.z = radians(swing) * sin(2 * pi * t) if swing else 2 * pi * t
+        if name in TURN:
+            root.rotation_euler.z = TURN[name](t)
+        else:
+            root.rotation_euler.z = radians(swing) * sin(2 * pi * t) if swing else 2 * pi * t
         bpy.context.view_layer.update()
 
     # El encuadre abarca todo el recorrido: nada se sale ni cambia de escala.

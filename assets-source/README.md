@@ -219,6 +219,8 @@ python assets-source/3d/optimize.py     # out/ -> public/img/3d/
 ```
 
 Los bucles se renderizan aparte de las fijas: `-SceneArgs "--size 800 --samples 192 --frames 160"`.
+El hero va aparte, con `--only hero --size 800 --samples 96 --frames 200`: sus 10 s marcan el ritmo de las
+etiquetas en `HeroSection.vue`.
 
 **Cuesta dinero**: spot con tope de 1,3 USD/h y apagado automático a los 120 min. Usa el
 perfil AWS `dead-zombi`. `launch.ps1` abre SSH solo a la IP actual en un grupo de

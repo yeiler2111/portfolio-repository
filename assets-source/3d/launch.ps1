@@ -95,6 +95,7 @@ $root = Split-Path (Split-Path $PSScriptRoot)
 scp @ssh "$root\public\img\tocata\dj-biblioteca.webp" "${target}:p3d/img/tocata-dj.webp"
 scp @ssh "$root\assets-source\img\tocata\mesas.jpeg" "${target}:p3d/img/tocata-mesas.jpeg"
 scp @ssh "$root\assets-source\img\icar-rsa\mapa.jpeg" "${target}:p3d/img/ecoplayas.jpeg"
+scp @ssh "$root\public\img\imagen_mia_768.webp" "${target}:p3d/img/portrait.webp"
 Assert-Ok "scp"
 ssh @ssh $target "sed -i 's/\r$//' p3d/*.sh p3d/*.py; nohup bash p3d/bootstrap.sh $SceneArgs > p3d/run.log 2>&1 < /dev/null &"
 Assert-Ok "arranque"

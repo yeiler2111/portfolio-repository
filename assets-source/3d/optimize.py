@@ -1,11 +1,12 @@
 """
 Convierte los renders de `out/` en las imágenes ligeras de `public/img/3d/`.
 
-    python assets-source/3d/optimize.py
+    python assets-source/3d/optimize.py [pieza ...]
 
 Recorta el aire transparente y saca imagen fija y bucle (de `out/frames/<pieza>/`) en tamaño
 de móvil y de escritorio, más las portadas de proyecto sobre fondo de marca.
 """
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
@@ -54,7 +55,9 @@ def save_loop(frames, name, quality=32):
     print(f"{name:28} {frames[0].width}x{frames[0].height}  {path.stat().st_size // 1024} KB")
 
 
-for name in ("hero", "alegra", "global-ehealth", "public-sector", "tocata", "ecoplayas"):
+PIECES = ("hero", "alegra", "global-ehealth", "public-sector", "tocata", "ecoplayas")  # "portrait" es una prueba: se pide por nombre
+
+for name in sys.argv[1:] or PIECES:
     still = Image.open(OUT / f"{name}.png").convert("RGBA")
     frames = [Image.open(f).convert("RGBA") for f in sorted((OUT / "frames" / name).glob("*.png"))]
     # Recorte común a todos los cuadros: la imagen fija y el bucle encajan al píxel.

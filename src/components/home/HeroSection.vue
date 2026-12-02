@@ -94,15 +94,18 @@
             loop-large="/img/3d/hero-loop-600.avif"
             sizes="(min-width: 1024px) 420px, 85vw"
             width="900"
-            height="996"
+            height="899"
             alt=""
             fetchpriority="high"
             class="stack-img"
+            synced
+            @start="loopRun++"
           />
         </div>
 
         <!-- Qué es cada capa, en el mismo orden vertical que la pieza. -->
-        <ul class="layers">
+        <!-- La clave reinicia las animaciones a la vez que el bucle. -->
+        <ul :key="loopRun" class="layers" :class="{ 'layers--live': loopRun }">
           <li v-for="layer in stackLayers" :key="layer.id" class="layer">
             <span class="layer-title">{{ t(layer.title) }}</span>
             <span class="layer-desc">{{ t(layer.description) }}</span>
@@ -124,6 +127,9 @@ import { scrollToSection } from "@/utils/scroll";
 import { ArrowRight, ChevronDown, Download, FileText, Mail } from "lucide-vue-next";
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import HeroStats from "./HeroStats.vue";
+
+/** Cuántas veces ha arrancado el bucle del hero; 0 = solo imagen fija. */
+const loopRun = ref(0);
 
 const cvMenuOpen = ref(false);
 const cvRef = ref<HTMLElement | null>(null);
@@ -349,6 +355,32 @@ onBeforeUnmount(() => document.removeEventListener("click", handleClickOutside))
 }
 .layer-tech {
   @apply mt-0.5 text-xs font-semibold text-primary-600 dark:text-primary-400;
+}
+
+/*
+ * Cada capa se enciende cuando la petición pasa por ella. Son los tiempos de
+ * `request()` en assets-source/3d/scene.py: bucle de 10 s (200 cuadros a 20 fps).
+ */
+.layers--live .layer {
+  animation: layer-ui 10s linear infinite;
+}
+.layers--live .layer:nth-child(2) {
+  animation-name: layer-api;
+}
+.layers--live .layer:nth-child(3) {
+  animation-name: layer-cloud;
+}
+@keyframes layer-ui {
+  0%, 54%, 89%, 100% { opacity: 1; }
+  56%, 86% { opacity: 0.4; }
+}
+@keyframes layer-api {
+  0%, 42%, 55%, 75%, 98%, 100% { opacity: 1; }
+  44%, 53%, 78%, 96% { opacity: 0.4; }
+}
+@keyframes layer-cloud {
+  0%, 42%, 76%, 85%, 98%, 100% { opacity: 1; }
+  44%, 74%, 88%, 96% { opacity: 0.4; }
 }
 
 /* En pantallas anchas cada texto queda a la altura de su capa, unido por una línea. */

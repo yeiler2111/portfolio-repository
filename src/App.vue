@@ -12,12 +12,12 @@ const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 
 const meta = {
   title: {
-    es: "Yeiler Andrés Simón Romero - Desarrollador de Software",
-    en: "Yeiler Andrés Simón Romero - Software Developer",
+    es: "Yeiler Andrés Simon Romero - Desarrollador de Software",
+    en: "Yeiler Andrés Simon Romero - Software Developer",
   },
   description: {
-    es: "Portafolio de Yeiler Andrés Simón Romero, ingeniero full stack de producto: frontend, backend e infraestructura AWS, de la idea a producción.",
-    en: "Portfolio of Yeiler Andrés Simón Romero, a product-minded full stack engineer: frontend, backend and AWS infrastructure, from idea to production.",
+    es: "Portafolio de Yeiler Andrés Simon Romero, ingeniero full stack de producto: frontend, backend e infraestructura AWS, de la idea a producción.",
+    en: "Portfolio of Yeiler Andrés Simon Romero, a product-minded full stack engineer: frontend, backend and AWS infrastructure, from idea to production.",
   },
   ogDescription: {
     es: "De la idea a producción — y operarlo ahí: interfaces rápidas y accesibles, backends escalables, AWS y CI/CD.",
@@ -33,9 +33,9 @@ useHead({
     {
       name: "keywords",
       content:
-        "Yeiler Andrés Simón Romero, desarrollador web, web developer, frontend, backend, JavaScript, Vue, React, Node.js, portafolio, portfolio",
+        "Yeiler Andrés Simon Romero, desarrollador web, web developer, frontend, backend, JavaScript, Vue, React, Node.js, portafolio, portfolio",
     },
-    { name: "author", content: "Yeiler Andrés Simón Romero" },
+    { name: "author", content: "Yeiler Andrés Simon Romero" },
     { name: "robots", content: "index, follow" },
     { name: "google-site-verification", content: "google880cdd5af604488d" },
     { property: "og:title", content: computed(() => t(meta.title)) },
@@ -45,7 +45,7 @@ useHead({
     { property: "og:image:height", content: "630" },
     { property: "og:url", content: `${SITE_URL}/` },
     { property: "og:type", content: "website" },
-    { property: "og:site_name", content: "Yeiler Andrés Simón Romero - Portafolio" },
+    { property: "og:site_name", content: "Yeiler Andrés Simon Romero - Portafolio" },
     {
       property: "og:locale",
       content: computed(() => (locale.value === "es" ? "es_ES" : "en_US")),
@@ -71,7 +71,7 @@ useHead({
       children: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "Person",
-        name: "Yeiler Andrés Simón Romero",
+        name: "Yeiler Andrés Simon Romero",
         url: SITE_URL,
         image: OG_IMAGE,
         sameAs: socials.map((s) => s.url),
