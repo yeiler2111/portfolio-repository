@@ -19,7 +19,6 @@ PORTFOLIO_URL = "https://portfolio-yeiler.netlify.app/"
 PORTFOLIO_TXT = "portfolio-yeiler.netlify.app"
 
 NAME = "YEILER ANDRÉS SIMÓN ROMERO"
-NAME_SHORT = "YEILER SIMON ROMERO"
 ROLE = "FULL STACK DEVELOPER"
 SUBROLE = "Ingeniero de Sistemas"
 
@@ -161,31 +160,55 @@ SKILLS = [
     ),
 ]
 
-# Versión compacta para la columna estrecha del CV visual.
-SKILLS_SIDEBAR = [
-    "Vue.js 2/3 (Pinia, Nuxt) y microfrontends",
-    "React (Next.js, Remix), React Native",
-    "Angular (Material), TypeScript",
-    "NestJS, Node.js (Express), Python",
-    "C# .NET, Java Spring Boot",
-    "AWS (Lambda, S3, CloudFront), Docker",
-    "Pipelines CI/CD, Nginx, Ubuntu Server",
-    "PostgreSQL, MongoDB, Redis, SQL Server",
-    "Jest, Vitest, Playwright, Cypress",
-    "MCP servers y skills integrados al flujo",
-]
-
 EDUCATION = {
     "degree": "INGENIERÍA DE SISTEMAS",
     "school": "Universidad del Magdalena",
     "place": "Santa Marta, Colombia",
-    "extra": "Tarjeta Profesional en trámite ante el COPNIA",
+    "extra": "Tarjeta Profesional vigente (COPNIA)",
     "date": "Grado: 16 de mayo de 2026",
 }
 
 LANGUAGES = [("Español", "Nativo"), ("Inglés", "Lectura técnica básica")]
 
-REFERENCES = [
-    ("Guillermo Cala", "Ingeniero de Sistemas", "+57 300-204-7995"),
-    ("Fabio Palmieri", "Ingeniero de Sistemas, Unimagdalena", "+57 301-370-9222"),
+# Los PDFs son públicos: nunca incluir nombres ni teléfonos de terceros.
+REFERENCES = "Disponibles a solicitud."
+
+# Cifras que ya están en EXPERIENCE y PROJECTS; no añadir aquí ninguna nueva.
+HIGHLIGHTS = [
+    ("−40%", "tiempo de despliegue, Global e-Health"),
+    ("−30%", "tiempo de respuesta, Fryends"),
+    ("61.000+", "prestadores en el registro de Minsalud"),
+    ("264", "pruebas automatizadas, ICAR-RSA"),
 ]
+
+PROJECTS = [
+    (
+        "Tocata",
+        "Producto propio en producción",
+        "Gestión de solicitudes de canciones para karaokes: tres aplicaciones (Electron, Android y web "
+        "por QR) sobre un backend en tiempo real, con cola priorizada y recomendador de canciones.",
+        "Vue 3 · TypeScript · Express · Socket.IO · Prisma · PostgreSQL · Redis · AWS Lightsail",
+    ),
+    (
+        "ICAR-RSA",
+        "App de monitoreo ambiental",
+        "Muestreo de residuos en playas, offline-first con SQLite y sincronización diferida; 264 pruebas "
+        "automatizadas entre la app y la API.",
+        "React Native · Expo · TypeScript · Express · PostgreSQL · Vitest",
+    ),
+]
+
+LABELS = {
+    "lang": "es",
+    "doc": "Hoja de vida",
+    "profile": "Perfil profesional",
+    "experience": "Experiencia profesional",
+    "projects": "Proyectos destacados",
+    "skills": "Habilidades técnicas",
+    "education": "Educación",
+    "languages": "Idiomas",
+    "references": "Referencias",
+    "phone": "Teléfono",
+    "location": "Ubicación",
+    "portfolio": "Portafolio",
+}

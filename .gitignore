@@ -22,3 +22,7 @@ pnpm-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+# Python y salidas del pipeline 3D
+__pycache__/
+assets-source/3d/out/
