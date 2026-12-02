@@ -4,12 +4,14 @@
     :src="current"
     :srcset="isLoop ? undefined : srcset"
     decoding="async"
-    @load="isLoop && emit('start')"
+    :style="armed ? { opacity: 0 } : undefined"
+    @load="onLoad"
   />
 </template>
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from "vue";
+import { canAnimate } from "@/utils/motion";
 
 /**
  * Render 3D que empieza como imagen fija y pasa a su bucle animado.
@@ -30,12 +32,24 @@ const props = defineProps<{
    * y avisa con `start`. Para cuando hay algo fuera de la imagen que va a compás.
    */
   synced?: boolean;
+  /** Armado de la pieza: suena una vez al entrar en pantalla y da paso al bucle. */
+  introSmall?: string;
+  introLarge?: string;
 }>();
+
+/** 44 cuadros a 20 fps; el archivo sostiene el último medio segundo más, de margen. */
+const INTRO_MS = 2300;
+const isWide = (): boolean => window.matchMedia("(min-width: 641px)").matches;
 const emit = defineEmits<{ start: [] }>();
 
 const imgRef = ref<HTMLImageElement | null>(null);
 const current = ref(props.src);
 const isLoop = ref(false);
+/** Armado listo y pieza aún fuera de pantalla: se oculta para no destripar la entrada. */
+const armed = ref(false);
+let introObserver: IntersectionObserver | null = null;
+let introTimer = 0;
+let afterIntro = "";
 let observer: IntersectionObserver | null = null;
 let unmounted = false;
 
@@ -53,10 +67,38 @@ const restart = (): void => {
   if (blob && !unmounted) show(URL.createObjectURL(blob));
 };
 
+const onLoad = (): void => {
+  if (afterIntro) {
+    const next = afterIntro;
+    afterIntro = "";
+    introTimer = window.setTimeout(() => show(next), INTRO_MS);
+  } else if (isLoop.value) emit("start");
+};
+
+/** Solo si la pieza no se ha visto todavía: si ya está a la vista, pasa directo al bucle. */
+const armIntro = (intro: string, loop: string): boolean => {
+  const el = imgRef.value;
+  if (!el || el.getBoundingClientRect().top < window.innerHeight) return false;
+  armed.value = true;
+  introObserver = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      introObserver?.disconnect();
+      afterIntro = loop;
+      show(intro);
+      armed.value = false;
+    },
+    { threshold: 0.35 }
+  );
+  introObserver.observe(el);
+  return true;
+};
+
 const loadLoop = async (): Promise<void> => {
   if (loading) return;
   loading = true;
-  const url = window.matchMedia("(min-width: 641px)").matches ? props.loopLarge : props.loopSmall;
+  const url = isWide() ? props.loopLarge : props.loopSmall;
+  const introUrl = isWide() ? props.introLarge : props.introSmall;
   const loop = new Image();
   loop.src = url;
   try {
@@ -65,6 +107,13 @@ const loadLoop = async (): Promise<void> => {
       const response = await fetch(url);
       if (!response.ok) return;
       blob = await response.blob();
+    }
+    if (introUrl) {
+      const intro = new Image();
+      intro.src = introUrl;
+      // Sin armado la pieza sigue teniendo su bucle.
+      const ready = await intro.decode().then(() => true, () => false);
+      if (unmounted || (ready && armIntro(intro.src, loop.src))) return;
     }
   } catch {
     return;
@@ -87,21 +136,14 @@ const watchViewport = (): void => {
       if (blob) restart();
       else loadLoop();
     },
-    { rootMargin: props.synced ? "0px" : "300px 0px" }
+    { rootMargin: props.synced ? "0px" : props.introLarge ? "900px 0px" : "300px 0px" }
   );
   if (props.synced) document.addEventListener("visibilitychange", onVisibility);
   observer.observe(imgRef.value);
 };
 
 onMounted(() => {
-  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-  if (
-    typeof IntersectionObserver === "undefined" ||
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    connection?.saveData
-  ) {
-    return;
-  }
+  if (!canAnimate()) return;
   if (document.readyState === "complete") watchViewport();
   else window.addEventListener("load", watchViewport, { once: true });
 });
@@ -109,6 +151,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   unmounted = true;
   observer?.disconnect();
+  introObserver?.disconnect();
+  window.clearTimeout(introTimer);
   window.removeEventListener("load", watchViewport);
   document.removeEventListener("visibilitychange", onVisibility);
   if (current.value.startsWith("blob:")) URL.revokeObjectURL(current.value);

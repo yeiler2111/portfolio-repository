@@ -26,6 +26,8 @@
             :src="`/img/3d/${cs.piece.name}-900.webp`"
             :loop-small="`/img/3d/${cs.piece.name}-loop-440.avif`"
             :loop-large="`/img/3d/${cs.piece.name}-loop-600.avif`"
+            :intro-small="`/img/3d/${cs.piece.name}-intro-440.avif`"
+            :intro-large="`/img/3d/${cs.piece.name}-intro-600.avif`"
             :srcset="`/img/3d/${cs.piece.name}-480.webp 480w, /img/3d/${cs.piece.name}-900.webp 900w`"
             sizes="(min-width: 1024px) 400px, 70vw"
             width="900"

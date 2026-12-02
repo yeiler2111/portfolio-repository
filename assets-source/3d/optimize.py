@@ -17,7 +17,7 @@ DEST = HERE.parents[1] / "public" / "img" / "3d"
 DEST.mkdir(parents=True, exist_ok=True)
 
 FPS = 20
-QUALITY = {"hero": 24}  # el hero tiene mucho más detalle; el resto usa 32
+QUALITY = {"hero": 24}  # el hero tiene mucho más detalle; el resto usa 30
 
 
 def crop(im, box, pad=0.015):
@@ -51,15 +51,26 @@ def on_brand(im):
 def save_loop(frames, name, quality=32):
     # AVIF: el mismo bucle en WebP pesa unas siete veces más.
     path = DEST / name
-    frames[0].save(path, quality=quality, speed=6, save_all=True, append_images=frames[1:], duration=1000 // FPS)
+    frames[0].save(path, quality=quality, speed=4, save_all=True, append_images=frames[1:], duration=1000 // FPS)
     print(f"{name:28} {frames[0].width}x{frames[0].height}  {path.stat().st_size // 1024} KB")
 
 
-PIECES = ("hero", "alegra", "global-ehealth", "public-sector", "tocata", "ecoplayas")  # "portrait" es una prueba: se pide por nombre
+PIECES = ("hero", "alegra", "global-ehealth", "public-sector", "tocata", "ecoplayas", "portrait")
+
+
+def load(folder):
+    return [Image.open(f).convert("RGBA") for f in sorted((OUT / folder).glob("*.png"))]
+
 
 for name in sys.argv[1:] or PIECES:
+    if name == "portrait":  # opaco y al mismo encuadre 2:3 que la foto que tapa
+        save_loop([fit(f.convert("RGB"), 480) for f in load("frames/portrait")], "portrait-wall.avif", 34)
+        continue
     still = Image.open(OUT / f"{name}.png").convert("RGBA")
-    frames = [Image.open(f).convert("RGBA") for f in sorted((OUT / "frames" / name).glob("*.png"))]
+    frames = load(f"frames/{name}")
+    # Armado de la pieza; sostiene el reposo medio segundo para dar margen al cambio de archivo.
+    intro = load(f"intro/{name}")
+    intro += [frames[0]] * 10 if intro else []
     # Recorte común a todos los cuadros: la imagen fija y el bucle encajan al píxel.
     boxes = [[v / f.width for v in f.getbbox()] for f in [still, *frames]]
     union = [min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)]
@@ -75,4 +86,6 @@ for name in sys.argv[1:] or PIECES:
     for width in (480, 900):
         save(fit(trim(still), width), f"{name}-{width}.webp")
     for width in (440, 600) if frames else ():
-        save_loop([fit(trim(f), width) for f in frames], f"{name}-loop-{width}.avif", QUALITY.get(name, 32))
+        save_loop([fit(trim(f), width) for f in frames], f"{name}-loop-{width}.avif", QUALITY.get(name, 30))
+        if intro:
+            save_loop([fit(trim(f), width) for f in intro], f"{name}-intro-{width}.avif", 30)

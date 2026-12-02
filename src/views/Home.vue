@@ -76,6 +76,7 @@
               loading="lazy"
               decoding="async"
             />
+            <PortraitReveal />
             <figcaption>
               <span class="about-name">{{ profile.name }}</span>
               <span>{{ t(profile.role) }} · {{ profile.location }}</span>
@@ -105,6 +106,7 @@ import ProjectsCoverflow from "@/components/home/ProjectsCoverflow.vue";
 import ContactSection from "@/components/home/ContactSection.vue";
 import ExperienceWork from "@/components/home/ExperienceWork.vue";
 import HeroSection from "@/components/home/HeroSection.vue";
+import PortraitReveal from "@/components/home/PortraitReveal.vue";
 import ProcessSection from "@/components/home/ProcessSection.vue";
 import SkillsSection from "@/components/home/SkillsSection.vue";
 import Testimonials from "@/components/home/Testimonials.vue";
@@ -140,7 +142,7 @@ const aboutCards = CardItems;
   @apply absolute inset-0 w-full h-full object-cover object-top;
 }
 .about-portrait figcaption {
-  @apply absolute inset-x-0 bottom-0 flex flex-col p-6 pt-20 text-sm text-gray-200
+  @apply pointer-events-none absolute inset-x-0 bottom-0 flex flex-col p-6 pt-20 text-sm text-gray-200
          bg-gradient-to-t from-gray-950/90 to-transparent;
 }
 .about-name {

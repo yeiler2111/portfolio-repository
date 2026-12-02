@@ -50,6 +50,9 @@ flowchart LR
   movimiento reducido, ahorro de datos o sin soporte AVIF, se queda la imagen fija.
 - **Etiquetas a compás.** En el hero, cada capa se ilumina cuando la petición pasa por ella. El
   bucle y el CSS arrancan juntos, y se reinician al volver a la sección.
+- **Piezas que se arman al llegar.** Cada caso entra con un clip corto que termina justo donde empieza
+  su bucle. En "Sobre mí", la foto se vuelve un muro 3D y regresa: el primer cuadro y el último
+  coinciden con la imagen de debajo.
 - **AVIF en vez de WebP animado.** El mismo bucle pesaba unas siete veces más en WebP.
 - **i18n propia.** Dos idiomas y textos tipados como `Localized` no justifican una dependencia:
   si falta una traducción, TypeScript no compila.

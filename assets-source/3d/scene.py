@@ -657,73 +657,15 @@ def ecoplayas():
     ANIM.append(lambda t: setattr(ph.location, "z", 0.28 - 0.1 * cos(4 * pi * t)))
 
 
-def portrait(nx=96, ny=118):
-    """Muro de piezas cuya altura y color salen de la foto."""
-    import numpy as np
-    img = bpy.data.images.load(str(IMG / "portrait.webp"))
-    img.colorspace_settings.name = "Non-Color"
-    iw, ih = img.size
-    px = np.array(img.pixels[:], dtype=np.float32).reshape(ih, iw, 4)[..., 0]
-    # Encuadre de cara y hombros, en fracciones de la foto.
-    x0, x1 = int(0.17 * iw), int(0.93 * iw)
-    y1 = int(0.97 * ih)
-    y0 = int(y1 - (x1 - x0) * ny / nx)
-    crop = px[y0:y1, x0:x1]
-    h, w = crop.shape
-    lum = np.array([[crop[j * h // ny:(j + 1) * h // ny, i * w // nx:(i + 1) * w // nx].mean() for i in range(nx)] for j in range(ny)])
-    lum = np.clip((lum - 0.03) / 0.72, 0, 1)
-    stops = np.array([rgb(c)[:3] for c in ("050b22", "12308f", "2563eb", "7db4ff", "ffffff")])
-    s = 4.6 / nx
-    verts, faces, cols = [], [], []
-    base = np.array([(-1, -1), (1, -1), (1, 1), (-1, 1)]) * s * 0.46
-    for j in range(ny):
-        for i in range(nx):
-            cx, cz, k = (i - nx / 2 + 0.5) * s, (j + 0.5) * s, len(verts)
-            for q in (1, 1, 0.82):
-                verts += [(cx + a * q, 0, cz + b * q) for a, b in base]
-            for a in (0, 4):
-                faces += [(k + a + e, k + a + (e + 1) % 4, k + a + 4 + (e + 1) % 4, k + a + 4 + e) for e in range(4)]
-            faces.append((k + 8, k + 9, k + 10, k + 11))
-            u = lum[j, i] * 4
-            n0 = min(int(u), 3)
-            cols += [(*(stops[n0] * (1 - u + n0) + stops[n0 + 1] * (u - n0)), 1)] * 12
-    me = bpy.data.meshes.new("pins")
-    me.from_pydata(verts, [], faces)
-    ca = me.color_attributes.new("c", "FLOAT_COLOR", "POINT")
-    ca.data.foreach_set("color", np.array(cols, dtype=np.float32).ravel())
-    mat("pins", "ffffff", Roughness=0.3, Coat_Weight=0.5)
-    nt = M["pins"].node_tree
-    vc = nt.nodes.new("ShaderNodeVertexColor")
-    vc.layer_name = "c"
-    nt.links.new(vc.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
-    add(me, "pins")
-    me.polygons.foreach_set("use_smooth", [False] * len(me.polygons))
-    co = np.array(verts, dtype=np.float32).reshape(-1, 12, 3)
-    ii, jj = np.meshgrid(np.arange(nx), np.arange(ny))
-    dist = np.hypot(ii / nx - 0.45, (jj / ny - 0.62) * 1.2)
-
-    def wave(t):
-        ring = np.exp(-((dist - (1.5 * t - 0.2)) / 0.12) ** 2)
-        hh = (0.15 + 0.42 * lum + 0.16 * ring).ravel()
-        c = co.copy()
-        c[:, 4:8, 1] = -(hh - 0.012)[:, None]
-        c[:, 8:, 1] = -hh[:, None]
-        me.vertices.foreach_set("co", c.ravel())
-        me.update()
-    ANIM.append(wave)
-    box((4.9, 0.3, ny * s + 0.3), (0, 0.15, -0.15), "dark", r=0.06)
-
-
 PIECES = {
     "hero": hero, "alegra": alegra, "tocata": tocata,
     "global-ehealth": ehealth, "public-sector": public_sector, "ecoplayas": ecoplayas,
-    "portrait": portrait,
 }
 # Dirección de cámara: las piezas con pantalla se miran más de frente.
-VIEW = {"hero": (1, -1.12, 0.92), "tocata": (0.24, -1, 0.5), "global-ehealth": (0.2, -1, 0.42), "ecoplayas": (0.62, -1, 0.62), "portrait": (0.12, -1, 0.08)}
+VIEW = {"hero": (1, -1.12, 0.92), "tocata": (0.24, -1, 0.5), "global-ehealth": (0.2, -1, 0.42), "ecoplayas": (0.62, -1, 0.62)}
 
 # Giro: vuelta completa, o vaivén en grados si la pieza tiene una pantalla que debe verse.
-SWING = {"tocata": 24, "global-ehealth": 30, "ecoplayas": 28, "portrait": 22}
+SWING = {"tocata": 24, "global-ehealth": 30, "ecoplayas": 28}
 
 
 # Giro a medida: el hero muestra el logo de frente y da la vuelta con la petición.
@@ -756,7 +698,158 @@ def use_gpu():
     return "CPU"
 
 
-def render(name, out, size, samples, frames):
+def cycles(size, samples):
+    scene = bpy.context.scene
+    scene.render.resolution_x = scene.render.resolution_y = size
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = use_gpu()
+    scene.cycles.samples = samples
+    scene.cycles.use_denoising = True
+    scene.cycles.denoising_use_gpu = True
+    scene.render.use_persistent_data = True
+    scene.cycles.sample_clamp_indirect = 8
+    scene.cycles.transmission_bounces = 10
+    scene.render.image_settings.file_format = "PNG"
+    return scene
+
+
+def assembly(name, root):
+    """Devuelve f(t): la pieza se arma de la nada (t = 0) a su posición de reposo (t = 1)."""
+    items = [o for o in root.children]
+    if name == "global-ehealth":  # el monitor se arma por partes
+        panel = max(items, key=lambda o: len(o.children))
+        items.remove(panel)
+        items += panel.children
+
+    def low(o):
+        z = [(o.matrix_world @ Vector(c)).z for o in (o, *o.children_recursive) if o.type in ("MESH", "CURVE") for c in o.bound_box]
+        return min(z) if z else 0
+    items.sort(key=low)
+    last = max(items, key=lambda o: o.location.x) if name == "alegra" else None  # el módulo encaja al final
+    lo, hi = low(items[0]), low(items[-1])
+    parts = []
+    for k, o in enumerate(items):
+        u = 0.5 * k / (len(items) - 1) + 0.5 * (low(o) - lo) / (hi - lo)
+        if o is last:
+            u = 1
+        elif last:
+            u *= 0.8
+        curve = o.type == "CURVE"
+        if curve:
+            u = 0.75 + 0.25 * u
+        home = o.location.copy()
+        away = (home - Vector((1.07, 1.07, 1.07))) * 0.6 + Vector((0, 0, 0.5)) if name == "alegra" else Vector((0, 0, 0.9))
+        parts.append((o, u, curve, home, away, o.scale.copy(), o.rotation_euler.copy()))
+
+    def f(t):
+        for o, u, curve, home, away, scale, turn in parts:
+            k = ease(t, 0.66 * u, 0.66 * u + 0.34)
+            if curve:  # los trazos se dibujan
+                o.data.bevel_factor_end = k
+                o.scale = scale * (1 if k > 0.01 else 0.001)
+                continue
+            o.scale = scale * max(k, 0.001)
+            o.location = home + away * (1 - k)
+            if name == "alegra":
+                o.rotation_euler = (turn.x, turn.y, turn.z + 1.57 * (1 - k))
+        bpy.context.view_layer.update()
+    return f
+
+
+def portrait(out, size, samples, frames, nx=96, ny=144, px=26, py=12):
+    """La foto se vuelve un muro de piezas, se levanta en azul y vuelve a ser la foto.
+
+    En t = 0 y t = 1 el muro está plano y coincide al píxel con la foto, que en la web está debajo.
+    """
+    import numpy as np
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = cycles(size, samples)
+    img = bpy.data.images.load(str(IMG / "portrait.webp"))
+    img.colorspace_settings.name = "Non-Color"
+    iw, ih = img.size
+    pix = np.array(img.pixels[:], dtype=np.float32).reshape(ih, iw, 4)[..., 0]
+    h, w = ih // ny, iw // nx
+    lum = pix[:h * ny, :w * nx].reshape(ny, h, nx, w).mean((1, 3))
+    lum = np.pad(lum, ((py, py), (px, px)), mode="edge")  # margen para que el giro no enseñe el borde
+    NY, NX = lum.shape
+    gray = np.where(lum <= 0.04045, lum / 12.92, ((lum + 0.055) / 1.055) ** 2.4)
+    tone = np.clip((lum - 0.03) / 0.72, 0, 1)
+    stops = np.array([rgb(c)[:3] for c in ("050b22", "12308f", "2563eb", "7db4ff", "ffffff")])
+    n0 = np.minimum((tone * 4).astype(int), 3)
+    fr = (tone * 4 - n0)[..., None]
+    blue = stops[n0] * (1 - fr) + stops[n0 + 1] * fr
+
+    st = 4.8 / nx
+    ii, jj = np.meshgrid(np.arange(NX), np.arange(NY))
+    cx, cz = (ii - NX / 2 + 0.5) * st, (jj - NY / 2 + 0.5) * st
+    n = NX * NY
+    corner = np.array([(-1, -1), (1, -1), (1, 1), (-1, 1)], dtype=np.float32)
+    quads = [(a + e, a + (e + 1) % 4, a + 4 + (e + 1) % 4, a + 4 + e) for a in (0, 4) for e in range(4)] + [(8, 9, 10, 11)]
+    me = bpy.data.meshes.new("pins")
+    me.from_pydata([(0, 0, 0)] * (12 * n), [], [tuple(12 * k + v for v in q) for k in range(n) for q in quads])
+    ca = me.color_attributes.new("c", "FLOAT_COLOR", "POINT")
+    m = bpy.data.materials.new("pins")
+    m.use_nodes = True
+    nt = m.node_tree
+    pb, mo = nt.nodes["Principled BSDF"], nt.nodes["Material Output"]
+    vc, em, mix = (nt.nodes.new(k) for k in ("ShaderNodeVertexColor", "ShaderNodeEmission", "ShaderNodeMixShader"))
+    vc.layer_name = "c"
+    pb.inputs["Roughness"].default_value, pb.inputs["Specular IOR Level"].default_value = 0.7, 0.1
+    nt.links.new(vc.outputs["Color"], pb.inputs["Base Color"])
+    nt.links.new(vc.outputs["Color"], em.inputs["Color"])
+    nt.links.new(vc.outputs["Alpha"], mix.inputs[0])  # alfa 0 = foto tal cual, 1 = pieza iluminada
+    nt.links.new(em.outputs[0], mix.inputs[1])
+    nt.links.new(pb.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], mo.inputs["Surface"])
+    me.materials.append(m)
+    wall = bpy.data.objects.new("wall", me)
+    scene.collection.objects.link(wall)
+
+    # Onda desde la cara.
+    dist = np.hypot((ii - px) / nx - 0.53, ((jj - py) / ny - 0.8) * 1.5)
+    dist = dist / dist.max()
+
+    def smooth(x):
+        x = np.clip(x, 0, 1)
+        return x * x * (3 - 2 * x)
+
+    def pose(t):
+        e = smooth((t - 0.04 - 0.2 * dist) / 0.16) - smooth((t - 0.58 - 0.2 * dist) / 0.18)
+        ring = np.exp(-((dist - (1.9 * (t - 0.08))) / 0.07) ** 2) + np.exp(-((dist - (1.9 * (t - 0.5))) / 0.07) ** 2)
+        hh = e * (0.04 + 0.2 * tone + 0.16 * ring)
+        v = np.zeros((NY, NX, 12, 3), dtype=np.float32)
+        for a, q, y in ((0, 0.5 - 0.03 * e, 0.0 * hh), (4, 0.5 - 0.03 * e, -np.maximum(hh - 0.006, 0)), (8, 0.5 - 0.075 * e, -hh)):
+            v[:, :, a:a + 4, 0] = cx[..., None] + corner[:, 0] * (q * st)[..., None]
+            v[:, :, a:a + 4, 1] = y[..., None]
+            v[:, :, a:a + 4, 2] = cz[..., None] + corner[:, 1] * (q * st)[..., None]
+        me.vertices.foreach_set("co", v.ravel())
+        c = np.ones((NY, NX, 12, 4), dtype=np.float32)
+        c[..., :3] = (gray[..., None] * (1 - e[..., None]) + blue * e[..., None])[:, :, None, :]
+        c[..., 3] = e[..., None]
+        ca.data.foreach_set("color", c.ravel())
+        me.update()
+        wall.rotation_euler.z = radians(20) * sin(2 * pi * t) * sin(pi * t)
+
+    area((-5, -6, 5), (0, 0, 0), 4, 520)
+    area((6, -5, -1), (0, 0, 0), 4, 160, "8fb4ff")
+    world = bpy.data.worlds.new("w")
+    scene.world, world.use_nodes = world, True
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = rgb("8fa8e0")
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.25
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    cam.data.sensor_fit, cam.data.sensor_width, cam.data.lens = "HORIZONTAL", 36, 90
+    cam.location, cam.rotation_euler = (0, -4.8 * 90 / 36, 0), (pi / 2, 0, 0)
+    scene.render.resolution_y = size * ny // nx
+    scene.view_settings.view_transform = "Standard"
+    for k in range(frames):
+        pose(k / (frames - 1))
+        scene.render.filepath = str(out / "frames" / "portrait" / f"{k:03d}.png")
+        bpy.ops.render.render(write_still=True)
+
+
+def render(name, out, size, samples, frames, intro):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     materials()
@@ -828,22 +921,21 @@ def render(name, out, size, samples, frames):
     cam.data.shift_x *= cam.data.lens / 70
     cam.data.shift_y *= cam.data.lens / 70
 
-    scene.render.engine = "CYCLES"
-    scene.cycles.device = use_gpu()
-    scene.cycles.samples = samples
-    scene.cycles.use_denoising = True
-    scene.cycles.denoising_use_gpu = True
-    scene.render.use_persistent_data = True
-    scene.cycles.sample_clamp_indirect = 8
-    scene.cycles.transmission_bounces = 10
+    cycles(size, samples)
     scene.render.film_transparent = True
     scene.cycles.film_transparent_glass = True
-    scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Medium High Contrast"
     scene.view_settings.exposure = 0.7
     print(f"[render] {name} en {scene.cycles.device}", flush=True)
+    if intro:
+        build = assembly(name, root)
+        for i in range(intro):
+            build(i / intro)
+            scene.render.filepath = str(out / "intro" / name / f"{i:03d}.png")
+            bpy.ops.render.render(write_still=True)
+        return
     if not frames:
         scene.render.filepath = str(out / f"{name}.png")
         bpy.ops.render.render(write_still=True)
@@ -860,7 +952,11 @@ ap.add_argument("--only", default=",".join(PIECES))
 ap.add_argument("--size", type=int, default=1600)
 ap.add_argument("--samples", type=int, default=256)
 ap.add_argument("--frames", type=int, default=0, help="cuadros del bucle; 0 = imagen fija")
+ap.add_argument("--intro", type=int, default=0, help="cuadros del armado de la pieza")
 a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
 a.out.mkdir(parents=True, exist_ok=True)
 for n in a.only.split(","):
-    render(n, a.out.resolve(), a.size, a.samples, a.frames)
+    if n == "portrait":  # solo existe como animación: --only portrait --frames 100
+        portrait(a.out.resolve(), a.size, a.samples, a.frames)
+    else:
+        render(n, a.out.resolve(), a.size, a.samples, a.frames, a.intro)

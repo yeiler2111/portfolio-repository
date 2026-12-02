@@ -222,6 +222,10 @@ Los bucles se renderizan aparte de las fijas: `-SceneArgs "--size 800 --samples 
 El hero va aparte, con `--only hero --size 800 --samples 96 --frames 200`: sus 10 s marcan el ritmo de las
 etiquetas en `HeroSection.vue`.
 
+El armado de los casos: `--only alegra,global-ehealth,public-sector --size 800 --samples 96 --intro 44`.
+El muro de "Sobre mí": `--only portrait --size 640 --samples 64 --frames 100`. Si cambian esos cuadros,
+hay que ajustar `INTRO_MS` en `PieceLoop.vue` y `DURATION` en `PortraitReveal.vue`.
+
 **Cuesta dinero**: spot con tope de 1,3 USD/h y apagado automático a los 120 min. Usa el
 perfil AWS `dead-zombi`. `launch.ps1` abre SSH solo a la IP actual en un grupo de
 seguridad temporal, que `-Stop` borra.
