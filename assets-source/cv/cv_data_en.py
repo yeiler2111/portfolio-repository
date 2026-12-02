@@ -148,7 +148,7 @@ HIGHLIGHTS = [
     ("−40%", "deployment time, Global e-Health"),
     ("−30%", "response time, Fryends"),
     ("61,000+", "providers in the Minsalud registry"),
-    ("264", "automated tests, ICAR-RSA"),
+    ("264", "automated tests, Ecoplayas"),
 ]
 
 PROJECTS = [
@@ -160,8 +160,8 @@ PROJECTS = [
         "Vue 3 · TypeScript · Express · Socket.IO · Prisma · PostgreSQL · Redis · AWS Lightsail",
     ),
     (
-        "ICAR-RSA",
-        "Environmental monitoring app",
+        "Ecoplayas",
+        "App published on Google Play",
         "Beach waste sampling, offline-first with SQLite and deferred sync; 264 automated tests across "
         "the app and the API.",
         "React Native · Expo · TypeScript · Express · PostgreSQL · Vitest",

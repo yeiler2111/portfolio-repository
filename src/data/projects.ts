@@ -65,8 +65,8 @@ export const projects: Project[] = [
   {
     id: "icar-rsa",
     title: {
-      es: "ICAR-RSA — Monitoreo de residuos en playas turísticas",
-      en: "ICAR-RSA — Waste monitoring on tourist beaches",
+      es: "Ecoplayas — Monitoreo de residuos en playas turísticas",
+      en: "Ecoplayas — Waste monitoring on tourist beaches",
     },
     description: {
       es: "Aplicación móvil para el monitoreo de residuos sólidos en playas turísticas siguiendo la metodología científica ICAPTU. El equipo de campo recorre la playa dividida en cuadrículas y registra cada muestreo con conteo por tipo de residuo, fotografías y geolocalización del punto. Está diseñada offline-first porque en la playa no hay señal: todo se captura sobre una base SQLite local y se sincroniza contra el servidor cuando vuelve la conexión. Con esos datos calcula los índices PRS y CAR, asigna un grado y un nivel de riesgo a cada tramo, y genera alertas priorizadas que el administrador revisa ordenadas por urgencia para decidir dónde intervenir primero. El motor de índices está escrito en TypeScript puro, sin dependencias de la interfaz, para poder recalcularlo también en la ingesta del servidor y no confiar en lo que envía el cliente. Cubierto por 264 pruebas automatizadas entre la app y la API.",
@@ -96,7 +96,7 @@ export const projects: Project[] = [
         "PRS and CAR indices recomputed server-side",
       ],
     },
-    status: "production",
+    status: "store",
     context: {
       es: "Metodología ICAPTU · repositorio privado",
       en: "ICAPTU methodology · private repository",
@@ -105,6 +105,7 @@ export const projects: Project[] = [
       es: "Repositorio privado. Escríbeme si quieres conocer más detalles del proyecto.",
       en: "Private repository. Get in touch if you would like to know more about it.",
     },
+    link: "https://play.google.com/store/apps/details?id=co.edu.usergioarboleda.gisisco.icarrsa",
   },
   {
     id: "seprinort",
