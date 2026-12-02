@@ -37,6 +37,12 @@ defineProps<{ isDarkMode?: boolean }>();
   @apply text-sm font-extrabold text-gray-900 dark:text-white;
 }
 .logo-role {
-  @apply mt-0.5 text-[11px] font-medium text-gray-500 dark:text-gray-400;
+  @apply mt-0.5 text-[11px] font-medium text-gray-500 dark:text-gray-400 whitespace-nowrap;
+}
+/* En teléfonos estrechos no caben el cargo y el botón de contacto. */
+@media (max-width: 379px) {
+  .logo-role {
+    @apply hidden;
+  }
 }
 </style>

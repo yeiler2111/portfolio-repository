@@ -31,7 +31,7 @@
         <HeroStats />
 
         <div class="hero-actions">
-          <BaseButton to="/contactme" size="lg">
+          <BaseButton href="#contact" size="lg" @click.prevent="scrollToSection('contact')">
             <template #icon-left><Mail :size="20" /></template>
             {{ t(ui.hero.contact) }}
           </BaseButton>
@@ -83,37 +83,32 @@
         </div>
       </div>
 
-      <!-- Imagen -->
+      <!-- Pieza 3D con las capas del stack -->
       <div class="hero-media">
-        <div class="media-frame">
-          <picture>
-            <source
-              v-for="src in profile.image.sources"
-              :key="src.srcset"
-              :srcset="src.srcset"
-              :media="src.media"
-              :type="src.type"
-            />
-            <img
-              :src="profile.image.src"
-              :alt="profile.image.alt"
-              width="768"
-              height="960"
-              loading="eager"
-              decoding="async"
-              fetchpriority="high"
-              class="media-img"
-              :class="{ 'is-loaded': !loading }"
-              @load="loading = false"
-            />
-          </picture>
-
-          <div v-if="loading" class="media-loader">
-            <div class="spinner"></div>
-          </div>
+        <div class="media-halo" aria-hidden="true"></div>
+        <div class="stack">
+          <PieceLoop
+            src="/img/3d/hero-900.webp"
+            srcset="/img/3d/hero-480.webp 480w, /img/3d/hero-900.webp 900w"
+            loop-small="/img/3d/hero-loop-440.avif"
+            loop-large="/img/3d/hero-loop-600.avif"
+            sizes="(min-width: 1024px) 420px, 85vw"
+            width="900"
+            height="996"
+            alt=""
+            fetchpriority="high"
+            class="stack-img"
+          />
         </div>
 
-        <div class="media-halo" aria-hidden="true"></div>
+        <!-- Qué es cada capa, en el mismo orden vertical que la pieza. -->
+        <ul class="layers">
+          <li v-for="layer in stackLayers" :key="layer.id" class="layer">
+            <span class="layer-title">{{ t(layer.title) }}</span>
+            <span class="layer-desc">{{ t(layer.description) }}</span>
+            <span class="layer-tech">{{ layer.tech }}</span>
+          </li>
+        </ul>
       </div>
     </div>
   </section>
@@ -121,15 +116,15 @@
 
 <script setup lang="ts">
 import BaseButton from "@/components/ui/BaseButton.vue";
+import PieceLoop from "@/components/ui/PieceLoop.vue";
 import { t } from "@/i18n";
 import { ui } from "@/i18n/ui";
-import { profile, resumes } from "@/data/site";
+import { profile, resumes, stackLayers } from "@/data/site";
 import { scrollToSection } from "@/utils/scroll";
 import { ArrowRight, ChevronDown, Download, FileText, Mail } from "lucide-vue-next";
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import HeroStats from "./HeroStats.vue";
 
-const loading = ref(true);
 const cvMenuOpen = ref(false);
 const cvRef = ref<HTMLElement | null>(null);
 
@@ -221,7 +216,7 @@ onBeforeUnmount(() => document.removeEventListener("click", handleClickOutside))
 }
 
 .hero-inner {
-  @apply grid grid-cols-1 lg:grid-cols-2 items-center gap-12 lg:gap-16;
+  @apply grid grid-cols-1 lg:grid-cols-2 items-center gap-12 xl:gap-8 xl:grid-cols-[1fr_1.08fr];
 }
 
 /* --- Contenido --- */
@@ -324,30 +319,98 @@ onBeforeUnmount(() => document.removeEventListener("click", handleClickOutside))
 
 /* --- Imagen --- */
 .hero-media {
-  @apply order-2 relative flex justify-center lg:justify-end;
+  @apply order-2 relative flex flex-col items-center gap-12
+         xl:flex-row xl:items-stretch xl:justify-end xl:gap-8 xl:-mr-10;
 }
-.media-frame {
-  @apply relative w-full max-w-sm lg:max-w-md
-         aspect-[4/5] rounded-3xl overflow-hidden
-         ring-1 ring-gray-200 dark:ring-gray-800 shadow-2xl;
+.stack {
+  @apply relative w-full max-w-[21rem] sm:max-w-md;
 }
-.media-img {
-  @apply w-full h-full object-cover
-         opacity-0 scale-95 transition-all duration-700 ease-out;
+@media (min-width: 1024px) {
+  /* La pieza entera cabe también en portátiles de poca altura. */
+  .stack {
+    max-width: min(26rem, calc((100vh - 9rem) * 0.9));
+  }
 }
-.media-img.is-loaded {
-  @apply opacity-100 scale-100;
+.stack-img {
+  @apply w-full h-auto;
 }
-.media-loader {
-  @apply absolute inset-0 grid place-items-center bg-gray-100 dark:bg-gray-800;
+
+.layers {
+  @apply grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-md lg:max-w-lg list-none;
 }
-.spinner {
-  @apply w-10 h-10 rounded-full border-4
-         border-gray-300 dark:border-gray-600 border-t-primary-500 animate-spin;
+.layer {
+  @apply relative flex flex-col pl-4 text-left border-l-2 border-primary-500;
 }
+.layer-title {
+  @apply text-base font-bold leading-tight text-gray-900 dark:text-white;
+}
+.layer-desc {
+  @apply text-sm leading-snug text-gray-600 dark:text-gray-300;
+}
+.layer-tech {
+  @apply mt-0.5 text-xs font-semibold text-primary-600 dark:text-primary-400;
+}
+
+/* En pantallas anchas cada texto queda a la altura de su capa, unido por una línea. */
+@media (min-width: 1280px) {
+  .layers {
+    @apply relative block w-44 shrink-0;
+  }
+  .layer {
+    @apply absolute left-0 w-full pl-0 border-l-0;
+    transform: translateY(-0.7rem);
+  }
+  .layer::before {
+    content: "";
+    @apply absolute right-full mr-2 h-px w-12
+           bg-gradient-to-r from-transparent to-primary-500;
+    top: 0.7rem;
+  }
+  .layer:nth-child(1) {
+    top: 22%;
+  }
+  .layer:nth-child(2) {
+    top: 52%;
+  }
+  .layer:nth-child(3) {
+    top: 79%;
+  }
+}
+
+/* Portátiles con poca altura útil: el hero se compacta para caber entero. */
+@media (min-width: 1024px) and (max-height: 720px) {
+  .hero {
+    @apply pt-20 pb-6;
+  }
+  .status-badge {
+    @apply mb-3;
+  }
+  .hero-greeting {
+    @apply text-base mb-1;
+  }
+  .hero-name {
+    @apply text-5xl;
+  }
+  .hero-role {
+    @apply text-3xl;
+  }
+  .hero-focus {
+    @apply mt-1;
+  }
+  .hero-tagline {
+    @apply mt-2 text-base;
+  }
+  .hero-content :deep(.hero-stats) {
+    @apply mt-4;
+  }
+  .hero-actions {
+    @apply mt-5;
+  }
+}
+
 .media-halo {
-  @apply absolute -inset-4 -z-10 rounded-[2rem] blur-3xl
-         bg-gradient-to-br from-primary-500/20 to-secondary-500/20;
+  @apply absolute inset-0 -z-10 rounded-full blur-3xl
+         bg-gradient-to-br from-primary-500/25 to-secondary-500/20;
 }
 
 @media (max-width: 640px) {

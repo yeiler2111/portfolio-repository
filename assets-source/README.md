@@ -205,20 +205,21 @@ para sobrevivir al recorte circular que Android aplica a los iconos `maskable`.
 
 ## Piezas 3D (`3d/`)
 
-Texto → concepto (SDXL) → malla densa con textura PBR (Hunyuan3D-2.1) → render de
-estudio a 2400 px con fondo transparente (Blender Cycles). Las piezas se definen en
-`3d/pieces.json`.
+Modeladas por código en `3d/scene.py` y renderizadas con Blender Cycles en una GPU de
+AWS: PNG cuadrado con fondo transparente, válido para tema claro, oscuro y móvil.
 
 ```powershell
-.\assets-source\3d\launch.ps1 -Piece hero-stack   # una pieza; sin -Piece, todas
-.\assets-source\3d\fetch.ps1                      # progreso, o descarga si terminó
-.\assets-source\3d\fetch.ps1 -Stop                # termina la GPU y limpia
+.\assets-source\3d\launch.ps1         # lanza la GPU y renderiza
+.\assets-source\3d\fetch.ps1          # progreso, o descarga si terminó
+.\assets-source\3d\fetch.ps1 -Stop    # termina la GPU y limpia
+python assets-source/3d/optimize.py     # out/ -> public/img/3d/
 ```
 
-**Cuesta dinero**: GPU spot con tope de 2 USD/h y apagado automático a los 120 min
-(unos 4 USD como máximo, más el disco). Usa el perfil AWS `dead-zombi`. `launch.ps1`
-abre SSH solo a la IP actual en un grupo de seguridad temporal, que `-Stop` borra.
+Los bucles se renderizan aparte de las fijas: `-SceneArgs "--size 800 --samples 192 --frames 160"`.
 
-**Licencia**: la de Hunyuan3D-2.1 prohíbe mostrar sus resultados en la Unión Europea,
-Reino Unido y Corea del Sur (secciones 1.l y 5.c). Este sitio es público en todo el
-mundo, así que no se publica ninguna pieza de Hunyuan sin resolver eso antes.
+**Cuesta dinero**: spot con tope de 1,3 USD/h y apagado automático a los 120 min. Usa el
+perfil AWS `dead-zombi`. `launch.ps1` abre SSH solo a la IP actual en un grupo de
+seguridad temporal, que `-Stop` borra.
+
+No se usa Hunyuan3D: su licencia (2.1, sección 5.c) prohíbe mostrar resultados en la UE,
+Reino Unido y Corea del Sur, y este sitio es público en todo el mundo.

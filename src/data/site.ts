@@ -40,12 +40,9 @@ export const profile = {
   location: "Santa Marta, Colombia",
   available: true,
   image: {
-    src: "/img/imagen_mia_240.webp",
-    alt: "Retrato de Yeiler Simón",
-    sources: [
-      { srcset: "/img/imagen_mia_768.webp", media: "(min-width: 1024px)", type: "image/webp" },
-      { srcset: "/img/imagen_mia_480.webp", media: "(min-width: 641px)", type: "image/webp" },
-    ],
+    src: "/img/imagen_mia_768.webp",
+    srcset: "/img/imagen_mia_480.webp 480w, /img/imagen_mia_768.webp 768w",
+    alt: { es: "Retrato de Yeiler Simón", en: "Portrait of Yeiler Simón" },
   },
 };
 
@@ -72,6 +69,28 @@ export const stats = [
   { value: `${years}+`, labelKey: "years" as const },
   { value: String(jobs.length), labelKey: "companies" as const },
   { value: `${Math.floor(techCount / 5) * 5}+`, labelKey: "technologies" as const },
+];
+
+/** Capas de la pieza 3D del hero, de arriba abajo. Deben existir en `skillGroups`. */
+export const stackLayers = [
+  {
+    id: "ui",
+    title: { es: "Interfaz", en: "Interface" },
+    description: { es: "Lo que el usuario ve y usa", en: "What people see and use" },
+    tech: "Angular · React · Vue",
+  },
+  {
+    id: "api",
+    title: { es: "API y datos", en: "API & data" },
+    description: { es: "La lógica y la información", en: "The logic and the information" },
+    tech: "Node.js · Java · .NET",
+  },
+  {
+    id: "cloud",
+    title: { es: "Nube", en: "Cloud" },
+    description: { es: "Donde se despliega y opera", en: "Where it ships and runs" },
+    tech: "AWS · CI/CD",
+  },
 ];
 
 /** Navegación in-page (secciones de la home) */

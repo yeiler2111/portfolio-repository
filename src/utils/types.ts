@@ -123,6 +123,8 @@ export interface CaseStudy {
   stack: string[];
   /** Nombre de un icono de lucide-vue-next (resuelto en la vista). */
   icon: string;
+  /** Render en `public/img/3d/<piece>-{480,900}.webp`, con su tamaño a 900 px de ancho. */
+  piece?: { name: string; height: number };
   /** Enlace opcional (demo, sitio, repo). */
   link?: string;
   linkLabel?: Localized;
@@ -151,23 +153,6 @@ export interface Testimonial {
   company: string;
   /** URL opcional de avatar. */
   avatar?: string;
-}
-
-
-export interface ContactForm {
-  name: string;
-  email: string;
-  affair: string;
-  message: string;
-}
-
-export interface ValidationErrors {
-  [key: string]: string;
-}
-
-export interface FormValidation {
-  validated: boolean;
-  errors: ValidationErrors;
 }
 
 
@@ -228,19 +213,6 @@ export interface HeroData {
 }
 
 
-export interface EmailData {
-  to_name: string;
-  reply_to: string;
-  from_name: string;
-  message: string;
-}
-
-export interface EmailResponse {
-  status: number;
-  message: string;
-}
-
-
 export type Theme = 'light' | 'dark';
 
 export interface ThemeConfig {
@@ -276,10 +248,3 @@ export type Optional<T> = T | undefined;
 export type DeepPartial<T> = {
   [P in keyof T]?: T[P] extends object ? DeepPartial<T[P]> : T[P];
 };
-
-export interface Contact{
-    name: string;
-    email: string
-    affair : string;
-    message:string
-}

@@ -171,8 +171,6 @@ export const ui = {
       es: "Si estás armando equipo o quieres ver alguno de estos proyectos con más detalle, escríbeme. Respondo a todos los mensajes.",
       en: "If you are putting a team together, or want a closer look at any of these projects, get in touch. I reply to every message.",
     },
-    send: { es: "Enviar mensaje", en: "Send message" },
-    directEmail: { es: "Email directo", en: "Direct email" },
     /*
      * `mailto:` solo abre algo si el sistema tiene un cliente de correo
      * registrado. En móvil siempre lo hay; en escritorio, si el usuario lee el
@@ -188,7 +186,6 @@ export const ui = {
       es: "Escríbeme a {email}",
       en: "Write to me at {email}",
     },
-    connectVia: { es: "O conéctate conmigo en", en: "Or connect with me on" },
     features: {
       fastTitle: { es: "Respuesta rápida", en: "Fast response" },
       fastDesc: {
@@ -207,46 +204,6 @@ export const ui = {
         es: "Tiempo completo",
         en: "Full-time",
       },
-    },
-  },
-
-  contactPage: {
-    title: { es: "Contáctame", en: "Get in touch" },
-    description: {
-      es: "Completa el formulario y me pondré en contacto contigo lo antes posible",
-      en: "Fill out the form and I'll get back to you as soon as possible",
-    },
-    name: { es: "Nombre completo", en: "Full name" },
-    namePlaceholder: { es: "Tu nombre", en: "Your name" },
-    email: { es: "Correo electrónico", en: "Email address" },
-    emailPlaceholder: { es: "tu@email.com", en: "you@email.com" },
-    subject: { es: "Asunto", en: "Subject" },
-    subjectPlaceholder: {
-      es: "¿De qué trata tu mensaje?",
-      en: "What is your message about?",
-    },
-    message: { es: "Mensaje", en: "Message" },
-    messagePlaceholder: {
-      es: "Escribe tu mensaje aquí...",
-      en: "Write your message here...",
-    },
-    send: { es: "Enviar mensaje", en: "Send message" },
-    sending: { es: "Enviando...", en: "Sending..." },
-    findMeAlso: {
-      es: "También puedes encontrarme en",
-      en: "You can also find me on",
-    },
-    validationError: {
-      es: "Por favor, completa todos los campos correctamente.",
-      en: "Please fill in all fields correctly.",
-    },
-    success: {
-      es: "¡Mensaje enviado exitosamente! Te responderé pronto.",
-      en: "Message sent successfully! I'll reply soon.",
-    },
-    sendError: {
-      es: "Error al enviar el mensaje. Por favor, inténtalo de nuevo.",
-      en: "Error sending the message. Please try again.",
     },
   },
 

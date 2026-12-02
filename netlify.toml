@@ -4,7 +4,7 @@
 
 # ---------------------------------------------------------------------------
 # Fallback SPA. Imprescindible ahora que el router usa history mode: sin esto
-# una visita directa a /contactme devolvería 404 en vez de cargar la app.
+# una visita directa a un enlace antiguo como /contactme devolvería 404 en vez de cargar la app.
 # ---------------------------------------------------------------------------
 [[redirects]]
   from = "/*"

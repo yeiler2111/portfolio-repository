@@ -3,7 +3,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
     { path: '/', component: Home },
-    { path: '/contactme', component: () => import('@/views/ContactMe.vue') },
+    // La página de contacto ya no existe; los enlaces antiguos van a los canales directos.
+    { path: '/contactme', redirect: { path: '/', hash: '#contact' } },
     // Cualquier ruta desconocida vuelve al inicio en lugar de dejar la app en blanco.
     { path: '/:pathMatch(.*)*', redirect: '/' },
 ]

@@ -122,8 +122,7 @@ const observeSections = (): void => {
 
 /**
  * Fuera de la home no hay secciones que observar, así que se limpia el estado:
- * si no, el enlace de la última sección visitada seguiría resaltado mientras
- * el usuario está en /contactme.
+ * si no, el enlace de la última sección visitada seguiría resaltado en otra ruta.
  */
 watch(
   () => route.path,
@@ -261,7 +260,12 @@ onBeforeUnmount(() => {
           dentro del menu hamburguesa. El hueco lo ceden el selector de idioma
           y el de tema, que ahi se mueven al panel desplegable.
         -->
-        <BaseButton to="/contactme" size="sm">
+        <BaseButton
+          href="/#contact"
+          size="sm"
+          class="whitespace-nowrap"
+          @click="goToSection('contact', $event)"
+        >
           {{ t(ui.hero.contact) }}
         </BaseButton>
 

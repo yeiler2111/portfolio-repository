@@ -21,6 +21,7 @@ export const projects: Project[] = [
     // Orden: el panel del DJ, el flujo del cliente por QR, la app de meseros
     // y la pantalla de proyección. Cubre las tres aplicaciones.
     images: [
+      "/img/3d/tocata-cover.webp",
       "/img/tocata/dj-biblioteca.webp",
       "/img/tocata/cliente-pedir.webp",
       "/img/tocata/cliente-enviada.webp",
@@ -73,7 +74,7 @@ export const projects: Project[] = [
       en: "Mobile app for monitoring solid waste on tourist beaches, following the ICAPTU scientific methodology. Field teams walk the beach split into grid cells and record each sample with counts by waste type, photographs and the geolocation of the point. It is offline-first by design because there is no signal on the beach: everything is captured into a local SQLite database and synced to the server once connectivity returns. From that data it computes the PRS and CAR indices, assigns a grade and risk level to each stretch, and raises prioritised alerts that the administrator reviews sorted by urgency to decide where to act first. The index engine is written in plain TypeScript, free of UI dependencies, so it can also recompute on server ingestion instead of trusting what the client sends. Covered by 264 automated tests across app and API.",
     },
     // Resumen, bandeja de muestreos y mapa, compuestos en una sola imagen apaisada.
-    images: ["/img/icar-rsa/app-monitoreo.webp"],
+    images: ["/img/3d/ecoplayas-cover.webp", "/img/icar-rsa/app-monitoreo.webp"],
     technologies: [
       "Expo SDK 54",
       "React Native",

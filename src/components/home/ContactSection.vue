@@ -11,26 +11,6 @@
       <h2 class="heading-2">{{ t(ui.contact.title) }}</h2>
       <p class="contact-lead">{{ t(ui.contact.lead) }}</p>
 
-      <div class="contact-actions">
-        <BaseButton to="/contactme" size="lg">
-          <template #icon-left><Mail :size="20" /></template>
-          {{ t(ui.contact.send) }}
-        </BaseButton>
-        <BaseButton
-          :href="`mailto:${contact.email}`"
-          variant="outline"
-          size="lg"
-          @click="copyEmail"
-        >
-          <template #icon-left><Send :size="20" /></template>
-          {{ t(ui.contact.directEmail) }}
-        </BaseButton>
-      </div>
-
-      <div class="divider">
-        <span>{{ t(ui.contact.connectVia) }}</span>
-      </div>
-
       <Networking />
 
       <div class="features">
@@ -59,16 +39,11 @@
 
 <script setup lang="ts">
 import Networking from "@/components/home/networkingContact.vue";
-import BaseButton from "@/components/ui/BaseButton.vue";
 import BaseContainer from "@/components/ui/BaseContainer.vue";
-import { useEmailFallback } from "@/composables/useEmailFallback";
-import { contact } from "@/data/site";
 import { t } from "@/i18n";
 import { ui } from "@/i18n/ui";
-import { CheckCircle2, Clock, Mail, Send, Users } from "lucide-vue-next";
+import { CheckCircle2, Clock, Users } from "lucide-vue-next";
 import ContactFeature from "./ContactFeature.vue";
-
-const { copyEmail } = useEmailFallback();
 </script>
 
 <style scoped lang="postcss">
@@ -87,22 +62,6 @@ const { copyEmail } = useEmailFallback();
 
 .contact-lead {
   @apply mt-6 text-lg leading-relaxed text-gray-600 dark:text-gray-400;
-}
-
-.contact-actions {
-  @apply mt-10 flex flex-col sm:flex-row gap-4 justify-center items-center;
-}
-
-.divider {
-  @apply relative flex items-center justify-center my-12;
-}
-.divider::before {
-  content: "";
-  @apply absolute inset-x-0 top-1/2 h-px bg-gray-200 dark:bg-gray-800;
-}
-.divider span {
-  @apply relative px-4 bg-white dark:bg-gray-900
-         text-sm text-gray-500 dark:text-gray-400;
 }
 
 .features {

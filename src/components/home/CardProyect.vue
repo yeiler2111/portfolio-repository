@@ -30,7 +30,19 @@
 
         <transition name="fade" mode="out-in">
           <div :key="images[currentIndex]" class="media-slide">
+            <PieceLoop
+              v-if="loopFor(images[currentIndex])"
+              :loop-small="loopFor(images[currentIndex])"
+              :loop-large="loopFor(images[currentIndex])"
+              :src="images[currentIndex]"
+              :alt="`${title} — ${t(ui.projects.screenshotAlt)} ${currentIndex + 1}`"
+              loading="lazy"
+              class="media-img"
+              :class="{ 'opacity-0': isLoading }"
+              @load="handleImageLoad"
+            />
             <img
+              v-else
               :src="images[currentIndex]"
               :alt="`${title} — ${t(ui.projects.screenshotAlt)} ${currentIndex + 1}`"
               loading="lazy"
@@ -163,6 +175,7 @@
 </template>
 
 <script setup lang="ts">
+import PieceLoop from "@/components/ui/PieceLoop.vue";
 import { t } from "@/i18n";
 import { ui } from "@/i18n/ui";
 import type { ProjectStatus } from "@/utils/types";
@@ -365,6 +378,10 @@ const goToImage = (idx: number) => {
   currentIndex.value = idx;
   resetAutoplay();
 };
+
+/** Las portadas 3D (`*-cover.webp`) tienen un bucle hermano en AVIF. */
+const loopFor = (src: string): string =>
+  src.endsWith("-cover.webp") ? src.replace(".webp", "-loop.avif") : "";
 
 const handleImageLoad = () => {
   isLoading.value = false;

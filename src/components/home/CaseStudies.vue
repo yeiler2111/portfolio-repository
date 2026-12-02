@@ -21,70 +21,87 @@
         v-spotlight
         class="card card-hover case lg-spotlight"
       >
-        <!-- Encabezado -->
-        <header class="case-head">
-          <span class="case-icon">
-            <component :is="iconFor(cs.icon)" :size="22" />
-          </span>
-          <div class="case-headings">
-            <div class="case-client-row">
-              <span class="case-client">{{ cs.client }}</span>
-              <span v-if="cs.current" class="case-current">
-                <span class="case-current-dot"></span>
-                {{ t(ui.cases.current) }}
-              </span>
+        <div v-if="cs.piece" class="case-media" aria-hidden="true">
+          <PieceLoop
+            :src="`/img/3d/${cs.piece.name}-900.webp`"
+            :loop-small="`/img/3d/${cs.piece.name}-loop-440.avif`"
+            :loop-large="`/img/3d/${cs.piece.name}-loop-600.avif`"
+            :srcset="`/img/3d/${cs.piece.name}-480.webp 480w, /img/3d/${cs.piece.name}-900.webp 900w`"
+            sizes="(min-width: 1024px) 400px, 70vw"
+            width="900"
+            :height="cs.piece.height"
+            alt=""
+            loading="lazy"
+            class="case-piece"
+          />
+        </div>
+
+        <div class="case-body">
+          <!-- Encabezado -->
+          <header class="case-head">
+            <span class="case-icon">
+              <component :is="iconFor(cs.icon)" :size="22" />
+            </span>
+            <div class="case-headings">
+              <div class="case-client-row">
+                <span class="case-client">{{ cs.client }}</span>
+                <span v-if="cs.current" class="case-current">
+                  <span class="case-current-dot"></span>
+                  {{ t(ui.cases.current) }}
+                </span>
+              </div>
+              <span class="case-tag">{{ t(cs.tag) }}</span>
             </div>
-            <span class="case-tag">{{ t(cs.tag) }}</span>
-          </div>
-        </header>
+          </header>
 
-        <h3 class="case-title">{{ t(cs.title) }}</h3>
+          <h3 class="case-title">{{ t(cs.title) }}</h3>
 
-        <!-- Problema -->
-        <div class="case-block">
-          <span class="case-label case-label-problem">
-            <Target :size="15" /> {{ t(ui.cases.challenge) }}
-          </span>
-          <p class="case-problem">{{ t(cs.problem) }}</p>
-        </div>
-
-        <!-- Arquitectura + Resultado -->
-        <div class="case-cols">
+          <!-- Problema -->
           <div class="case-block">
-            <span class="case-label case-label-arch">
-              <Layers :size="15" /> {{ t(ui.cases.architecture) }}
+            <span class="case-label case-label-problem">
+              <Target :size="15" /> {{ t(ui.cases.challenge) }}
             </span>
-            <ul class="case-list lg-cascade">
-              <li v-for="(item, i) in t(cs.architecture)" :key="i">{{ item }}</li>
-            </ul>
+            <p class="case-problem">{{ t(cs.problem) }}</p>
           </div>
 
-          <div class="case-block">
-            <span class="case-label case-label-outcome">
-              <TrendingUp :size="15" /> {{ t(ui.cases.outcome) }}
-            </span>
-            <ul class="case-list case-list-outcome lg-cascade">
-              <li v-for="(item, i) in t(cs.outcome)" :key="i">{{ item }}</li>
-            </ul>
+          <!-- Arquitectura + Resultado -->
+          <div class="case-cols">
+            <div class="case-block">
+              <span class="case-label case-label-arch">
+                <Layers :size="15" /> {{ t(ui.cases.architecture) }}
+              </span>
+              <ul class="case-list lg-cascade">
+                <li v-for="(item, i) in t(cs.architecture)" :key="i">{{ item }}</li>
+              </ul>
+            </div>
+
+            <div class="case-block">
+              <span class="case-label case-label-outcome">
+                <TrendingUp :size="15" /> {{ t(ui.cases.outcome) }}
+              </span>
+              <ul class="case-list case-list-outcome lg-cascade">
+                <li v-for="(item, i) in t(cs.outcome)" :key="i">{{ item }}</li>
+              </ul>
+            </div>
           </div>
+
+          <!-- Stack + enlace -->
+          <footer class="case-foot">
+            <div class="case-stack lg-cascade">
+              <span v-for="tech in cs.stack" :key="tech" class="chip">{{ tech }}</span>
+            </div>
+            <a
+              v-if="cs.link"
+              :href="cs.link"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="case-link"
+            >
+              {{ cs.linkLabel ? t(cs.linkLabel) : t(ui.cases.viewMore) }}
+              <ArrowUpRight :size="15" />
+            </a>
+          </footer>
         </div>
-
-        <!-- Stack + enlace -->
-        <footer class="case-foot">
-          <div class="case-stack lg-cascade">
-            <span v-for="tech in cs.stack" :key="tech" class="chip">{{ tech }}</span>
-          </div>
-          <a
-            v-if="cs.link"
-            :href="cs.link"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="case-link"
-          >
-            {{ cs.linkLabel ? t(cs.linkLabel) : t(ui.cases.viewMore) }}
-            <ArrowUpRight :size="15" />
-          </a>
-        </footer>
       </article>
     </div>
   </BaseContainer>
@@ -92,6 +109,7 @@
 
 <script setup lang="ts">
 import BaseContainer from "@/components/ui/BaseContainer.vue";
+import PieceLoop from "@/components/ui/PieceLoop.vue";
 import SectionHeading from "@/components/ui/SectionHeading.vue";
 import { t } from "@/i18n";
 import { ui } from "@/i18n/ui";
@@ -129,11 +147,43 @@ const iconFor = (name: string): Component => icons[name] ?? Boxes;
 }
 
 .cases {
-  @apply mt-10 flex flex-col gap-8 max-w-4xl mx-auto;
+  @apply mt-10 flex flex-col gap-8 max-w-6xl mx-auto;
 }
 
 .case {
-  @apply p-7 sm:p-8 scroll-mt-24;
+  @apply p-5 sm:p-8 scroll-mt-24
+         lg:grid lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-10;
+}
+.case:nth-child(even) {
+  @apply lg:grid-cols-[27rem_minmax(0,1fr)];
+}
+
+/* En móvil la pieza abre la tarjeta; en escritorio alterna de lado. */
+.case-media {
+  @apply grid place-items-center rounded-2xl
+         h-72 sm:h-96 p-3 mb-6 lg:h-auto lg:mb-0 lg:order-2;
+  grid-template-rows: minmax(0, 1fr);
+  background: radial-gradient(
+    75% 65% at 50% 45%,
+    rgb(var(--color-primary-500) / 0.2),
+    rgb(var(--color-secondary-500) / 0.06)
+  );
+}
+.case:nth-child(even) .case-media {
+  @apply lg:order-none;
+}
+.case-piece {
+  @apply w-auto h-auto max-w-full max-h-full object-contain;
+}
+/* Acompaña la lectura: en pantallas bajas la tarjeta es más alta que la ventana. */
+@media (min-width: 1024px) {
+  .case-media {
+    grid-template-rows: auto;
+    @apply items-start py-10;
+  }
+  .case-piece {
+    @apply sticky top-28 max-h-none;
+  }
 }
 
 .case-head {

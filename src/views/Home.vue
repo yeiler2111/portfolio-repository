@@ -65,12 +65,31 @@
           :subtitle="t(ui.about.subtitle)"
         />
         <div class="about-grid">
-          <AboutCard
-            v-for="(item, key) in aboutCards"
-            :key="key"
-            v-reveal="key * 90"
-            :card="item"
-          />
+          <figure v-reveal class="about-portrait">
+            <img
+              :src="profile.image.src"
+              :srcset="profile.image.srcset"
+              sizes="(min-width: 1024px) 352px, (min-width: 640px) 448px, 90vw"
+              :alt="t(profile.image.alt)"
+              width="768"
+              height="1152"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption>
+              <span class="about-name">{{ profile.name }}</span>
+              <span>{{ t(profile.role) }} · {{ profile.location }}</span>
+            </figcaption>
+          </figure>
+
+          <div class="about-cards">
+            <AboutCard
+              v-for="(item, key) in aboutCards"
+              :key="key"
+              v-reveal="key * 90"
+              :card="item"
+            />
+          </div>
         </div>
       </BaseContainer>
     </section>
@@ -95,6 +114,7 @@ import SectionHeading from "@/components/ui/SectionHeading.vue";
 import { t } from "@/i18n";
 import { ui } from "@/i18n/ui";
 import { CardItems } from "@/data/data";
+import { profile } from "@/data/site";
 import { testimonials } from "@/data/testimonials";
 
 const aboutCards = CardItems;
@@ -107,6 +127,23 @@ const aboutCards = CardItems;
 
 
 .about-grid {
-  @apply mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6;
+  @apply mt-10 grid grid-cols-1 lg:grid-cols-[22rem_minmax(0,1fr)] gap-6 lg:gap-8;
+}
+.about-cards {
+  @apply grid gap-6;
+}
+.about-portrait {
+  @apply relative w-full max-w-md mx-auto overflow-hidden rounded-3xl shadow-xl
+         ring-1 ring-gray-200 dark:ring-gray-800 aspect-[4/5] lg:aspect-auto lg:min-h-full;
+}
+.about-portrait img {
+  @apply absolute inset-0 w-full h-full object-cover object-top;
+}
+.about-portrait figcaption {
+  @apply absolute inset-x-0 bottom-0 flex flex-col p-6 pt-20 text-sm text-gray-200
+         bg-gradient-to-t from-gray-950/90 to-transparent;
+}
+.about-name {
+  @apply text-xl font-bold text-white;
 }
 </style>
