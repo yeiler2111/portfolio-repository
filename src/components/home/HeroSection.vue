@@ -36,7 +36,7 @@
             {{ t(ui.hero.contact) }}
           </BaseButton>
 
-          <div ref="cvRef" class="relative">
+          <div ref="cvRef" class="sm:relative">
             <BaseButton variant="outline" size="lg" @click="cvMenuOpen = !cvMenuOpen">
               <template #icon-left><Download :size="20" /></template>
               {{ t(ui.hero.downloadCV) }}
@@ -276,7 +276,7 @@ onBeforeUnmount(() => document.removeEventListener("click", handleClickOutside))
 }
 
 .hero-actions {
-  @apply mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-4;
+  @apply relative mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-4;
 }
 
 .hero-cases {
@@ -286,8 +286,9 @@ onBeforeUnmount(() => document.removeEventListener("click", handleClickOutside))
 }
 
 /* --- Dropdown CV --- */
+/* En móvil se centra en la fila de botones: anclado al suyo se salía de la pantalla. */
 .cv-dropdown {
-  @apply absolute left-0 mt-2 w-[19rem] max-w-[calc(100vw-2rem)] p-1.5
+  @apply absolute inset-x-0 mx-auto sm:right-auto sm:mx-0 mt-2 w-[19rem] max-w-full sm:max-w-none p-1.5 text-left
          card shadow-xl z-20 list-none;
 }
 .cv-item {
