@@ -229,6 +229,76 @@ export const projects: Project[] = [
     ],
   },
   {
+    id: "konta",
+    title: {
+      es: "Konta — Finanzas personales gamificadas",
+      en: "Konta — Gamified personal finance",
+    },
+    description: {
+      es: "Aplicación móvil que convierte el control de tus finanzas personales en una aventura. Registras tus ingresos y gastos mientras desbloqueas logros, coleccionas skins, subes de nivel y completas misiones semanales. La gamificación no es cosmética: cada acción financiera genera puntos de experiencia y avanza la progresión del personaje, creando un ciclo que incentiva el hábito de registrar sin que se sienta como una tarea. Publicada en Google Play.",
+      en: "Mobile app that turns personal finance tracking into an adventure. You log income and expenses while unlocking achievements, collecting skins, levelling up and completing weekly missions. The gamification is not cosmetic: every financial action generates experience points and advances character progression, creating a loop that makes tracking feel rewarding rather than tedious. Published on Google Play.",
+    },
+    images: [
+      "/img/konta/screen1.jpg",
+      "/img/konta/screen2.jpg",
+      "/img/konta/screen3.jpg",
+    ],
+    technologies: ["React Native", "TypeScript", "Google Play"],
+    highlights: {
+      es: [
+        "Publicada en Google Play",
+        "Gamificación integrada: logros, niveles y misiones semanales",
+        "Finanzas personales con ciclo de hábito",
+      ],
+      en: [
+        "Published on Google Play",
+        "Built-in gamification: achievements, levels and weekly missions",
+        "Personal finance with habit-building loop",
+      ],
+    },
+    status: "store",
+    context: {
+      es: "Proyecto personal · Mobile",
+      en: "Personal project · Mobile",
+    },
+    link: "https://play.google.com/store/apps/details?id=com.yeiler2209.Konta",
+  },
+  {
+    id: "atrevete",
+    title: {
+      es: "Atrévete — Verdad o Reto para fiestas",
+      en: "Atrévete — Truth or Dare party game",
+    },
+    description: {
+      es: "Juego móvil de Verdad o Reto diseñado para transformar cualquier reunión, previa o noche de copas en una experiencia inolvidable. Ofrece varios modos según el nivel de intensidad que el grupo elija: desde preguntas clásicas y divertidas hasta retos más atrevidos y extremos. La interfaz usa fondos animados y temáticos que cambian según el modo, dándole identidad visual propia a cada nivel de juego. Publicado en Google Play.",
+      en: "Mobile Truth or Dare game designed to turn any gathering, pre-party or night out into an unforgettable experience. Offers several modes for different intensity levels: from classic fun questions to bolder, more extreme challenges. The interface uses animated, themed backgrounds that change per mode, giving each game level its own visual identity. Published on Google Play.",
+    },
+    images: [
+      "/img/atrevete/portada.jpg",
+      "/img/atrevete/imagen1.jpg",
+      "/img/atrevete/imagen2.jpg",
+    ],
+    technologies: ["React Native", "TypeScript", "Google Play"],
+    highlights: {
+      es: [
+        "Publicado en Google Play",
+        "Múltiples modos de juego según nivel de intensidad",
+        "Fondos animados temáticos por modo",
+      ],
+      en: [
+        "Published on Google Play",
+        "Multiple game modes for different intensity levels",
+        "Animated themed backgrounds per mode",
+      ],
+    },
+    status: "store",
+    context: {
+      es: "Proyecto personal · Mobile",
+      en: "Personal project · Mobile",
+    },
+    link: "https://play.google.com/store/apps/details?id=com.kuroprogram.atrevete",
+  },
+  {
     id: "puc-app",
     title: {
       es: "PUC App (Plan Único De Cuentas)",
