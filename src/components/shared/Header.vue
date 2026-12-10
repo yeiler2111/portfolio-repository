@@ -19,6 +19,15 @@ const isMenuOpen = ref(false);
 const activeSection = ref<string>("");
 
 /**
+ * Cuando el usuario hace click en un enlace, el scroll suave atraviesa
+ * secciones intermedias y el IntersectionObserver las detecta en orden DOM,
+ * así que la última en disparar gana (p. ej. "Experiencia" en vez de "Casos").
+ * Este flag bloquea al observer hasta que el scroll termina.
+ */
+let suppressObserver = false;
+let scrollTimer: ReturnType<typeof setTimeout> | null = null;
+
+/**
  * Navega a una sección de la home. Si el usuario está en otra ruta,
  * primero regresa a la home y luego hace scroll a la sección.
  *
@@ -40,6 +49,16 @@ const goToSection = async (id: string, event?: MouseEvent): Promise<void> => {
   if (route.path !== "/") {
     await router.push("/");
     await nextTick();
+  }
+  if (id === "top") {
+    activeSection.value = "";
+  } else {
+    activeSection.value = id;
+    suppressObserver = true;
+    if (scrollTimer) clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      suppressObserver = false;
+    }, 400);
   }
   scrollToSection(id);
 };
@@ -97,6 +116,29 @@ let navResize: ResizeObserver | null = null;
  */
 let observer: IntersectionObserver | null = null;
 
+/**
+ * Al volver al inicio de la página ninguna sección debe quedar marcada.
+ * El IntersectionObserver no cubre ese caso porque el hero no es un item
+ * de navegación y, al estar encima de todas las secciones, ninguna entra
+ * en su banda de detección.
+ */
+let scrollTicking = false;
+const onScroll = (): void => {
+  if (scrollTicking) return;
+  scrollTicking = true;
+  requestAnimationFrame(() => {
+    scrollTicking = false;
+    if (window.scrollY <= 10) {
+      if (!suppressObserver) activeSection.value = "";
+    } else if (suppressObserver && scrollTimer) {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        suppressObserver = false;
+      }, 400);
+    }
+  });
+};
+
 const observeSections = (): void => {
   if (typeof IntersectionObserver === "undefined") return;
 
@@ -105,6 +147,7 @@ const observeSections = (): void => {
   observer?.disconnect();
   observer = new IntersectionObserver(
     (entries) => {
+      if (suppressObserver) return;
       for (const entry of entries) {
         if (entry.isIntersecting) activeSection.value = entry.target.id;
       }
@@ -168,6 +211,8 @@ onMounted(async () => {
   await nextTick();
   if (route.path === "/") observeSections();
   void updatePill();
+
+  window.addEventListener("scroll", onScroll, { passive: true });
 });
 
 onBeforeUnmount(() => {
@@ -175,6 +220,8 @@ onBeforeUnmount(() => {
   compactObserver?.disconnect();
   navResize?.disconnect();
   sentinel?.remove();
+  window.removeEventListener("scroll", onScroll);
+  if (scrollTimer) clearTimeout(scrollTimer);
 });
 </script>
 
