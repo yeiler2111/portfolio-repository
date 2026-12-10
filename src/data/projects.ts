@@ -274,9 +274,11 @@ export const projects: Project[] = [
       en: "Mobile Truth or Dare game designed to turn any gathering, pre-party or night out into an unforgettable experience. Offers several modes for different intensity levels: from classic fun questions to bolder, more extreme challenges. The interface uses animated, themed backgrounds that change per mode, giving each game level its own visual identity. Published on Google Play.",
     },
     images: [
-      "/img/atrevete/portada.jpg",
-      "/img/atrevete/imagen1.jpg",
-      "/img/atrevete/imagen2.jpg",
+      "/img/atrevete/atrevete1.webp",
+      "/img/atrevete/atrevete2.webp",
+      "/img/atrevete/atrevete3.webp",
+      "/img/atrevete/atrevete4.webp",
+      "/img/atrevete/atrevete5.webp",
     ],
     technologies: ["React Native", "TypeScript", "Google Play"],
     highlights: {
